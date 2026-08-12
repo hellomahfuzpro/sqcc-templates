@@ -116,10 +116,13 @@ the client:
   publishing a stock photo under a named person's bio is the one item on
   this list that should not ship as-is even temporarily).
 
-## Before the first GitHub release
+## GitHub releases (done for v0.1.0)
 
-- Vendor Plugin Update Checker into `lib/plugin-update-checker/` (currently
-  absent — `class-updater.php` no-ops safely until it's there).
-- Create the public GitHub repo, push, tag `v0.1.0`, attach a plugin-root
-  zip as the release asset (see the elementor-wp-theme skill's
-  release-and-updates reference for the exact commands).
+Plugin Update Checker is vendored, the public repo is live at
+[github.com/hellomahfuzpro/sqcc-templates](https://github.com/hellomahfuzpro/sqcc-templates),
+and `v0.1.0` is tagged with a plugin-root zip attached as a release asset —
+that's the exact zip used for the first (manual) install. For every release
+after this one: bump `Version:` in `sqcc-templates.php`, commit, tag
+`vX.Y.Z`, and attach a fresh `git archive` zip to a new GitHub release —
+sites already running v0.1.0 will pick it up automatically under
+Plugins → Update.
