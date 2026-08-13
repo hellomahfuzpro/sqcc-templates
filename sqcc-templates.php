@@ -3,7 +3,7 @@
  * Plugin Name: SQCC Page Templates
  * Plugin URI: https://github.com/hellomahfuzpro/sqcc-templates
  * Description: Elementor widgets, structured Phuket 9 / Insights content, and ready-to-publish page templates for SQCC Properties. Header/footer stay on the active theme.
- * Version: 0.1.0
+ * Version: 0.1.1
  * Requires PHP: 7.4
  * Author: SQCC Properties
  * Text Domain: sqcc-templates
@@ -15,7 +15,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'SQCC_TEMPLATES_VERSION', '0.1.0' );
+define( 'SQCC_TEMPLATES_VERSION', '0.1.1' );
 define( 'SQCC_TEMPLATES_FILE', __FILE__ );
 define( 'SQCC_TEMPLATES_PATH', plugin_dir_path( __FILE__ ) );
 define( 'SQCC_TEMPLATES_URL', plugin_dir_url( __FILE__ ) );
