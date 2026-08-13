@@ -42,6 +42,19 @@ class SQCC_Widget_Pricing_Table extends SQCC_Widget_Base {
 				'return_value' => 'yes',
 			)
 		);
+		$this->add_control(
+			'image_layout',
+			array(
+				'label'   => __( 'Image layout', 'sqcc-templates' ),
+				'type'    => Controls_Manager::SELECT,
+				'default' => 'stack',
+				'options' => array(
+					'stack'      => __( 'Stack — images in a grid below the text (best for several photos)', 'sqcc-templates' ),
+					'text_left'  => __( 'Text left, image right', 'sqcc-templates' ),
+					'text_right' => __( 'Image left, text right', 'sqcc-templates' ),
+				),
+			)
+		);
 
 		$this->end_controls_section();
 	}
@@ -79,7 +92,7 @@ class SQCC_Widget_Pricing_Table extends SQCC_Widget_Base {
 			$class .= ' sqcc-contained';
 		}
 		echo '<section class="' . esc_attr( $class ) . '" id="' . esc_attr( $slug ) . '"><div class="sqcc-wrap">';
-		self::render_project_content( $project_id, 'yes' === $s['show_terms'] );
+		self::render_project_content( $project_id, 'yes' === $s['show_terms'], ! empty( $s['image_layout'] ) ? $s['image_layout'] : 'stack' );
 		echo '</div></section>';
 	}
 
@@ -88,8 +101,14 @@ class SQCC_Widget_Pricing_Table extends SQCC_Widget_Base {
 	 * INNER content only, no outer <section>/<div class="sqcc-wrap">
 	 * wrapper, so callers (this widget's own render(), and
 	 * class-project-tabs.php's tab panels) can wrap it however fits.
+	 *
+	 * $image_layout: 'stack' (images in a grid below the text — the only
+	 * sane choice when there are several photos), 'text_left' (text /
+	 * image side by side, image on the right), or 'text_right' (image on
+	 * the left). Side-by-side layouts still fall back to 'stack' when
+	 * there's no gallery image to show.
 	 */
-	public static function render_project_content( $project_id, $show_terms = true ) {
+	public static function render_project_content( $project_id, $show_terms = true, $image_layout = 'stack' ) {
 		$area          = get_post_meta( $project_id, '_sqcc_area', true );
 		$card_label    = get_post_meta( $project_id, '_sqcc_card_label', true );
 		$headline      = get_post_meta( $project_id, '_sqcc_headline', true );
@@ -102,6 +121,20 @@ class SQCC_Widget_Pricing_Table extends SQCC_Widget_Base {
 		$gallery_ids   = get_post_meta( $project_id, '_sqcc_gallery_ids', true );
 		$title         = get_the_title( $project_id );
 
+		$has_gallery = is_array( $gallery_ids ) && $gallery_ids;
+		$layout      = ( $has_gallery && in_array( $image_layout, array( 'text_left', 'text_right' ), true ) ) ? $image_layout : 'stack';
+
+		$images = array();
+		if ( $has_gallery ) {
+			foreach ( $gallery_ids as $attachment_id ) {
+				$img = wp_get_attachment_image( $attachment_id, 'large', false, array( 'loading' => 'lazy' ) );
+				if ( $img ) {
+					$images[] = $img;
+				}
+			}
+		}
+
+		ob_start();
 		if ( $card_label ) {
 			echo '<p class="sqcc-eyebrow">' . esc_html( $card_label ) . '</p>';
 		}
@@ -115,15 +148,23 @@ class SQCC_Widget_Pricing_Table extends SQCC_Widget_Base {
 		if ( $features ) {
 			echo '<p class="sqcc-project-features">' . esc_html( $features ) . '</p>';
 		}
+		$text_html = ob_get_clean();
 
-		if ( is_array( $gallery_ids ) && $gallery_ids ) {
-			echo '<div class="sqcc-project-gallery">';
-			foreach ( $gallery_ids as $attachment_id ) {
-				$img = wp_get_attachment_image( $attachment_id, 'large', false, array( 'loading' => 'lazy' ) );
-				if ( $img ) {
+		if ( 'stack' === $layout ) {
+			echo $text_html; // phpcs:ignore -- already-escaped markup assembled above.
+			if ( $images ) {
+				echo '<div class="sqcc-project-gallery">';
+				foreach ( $images as $img ) {
 					echo '<figure class="sqcc-project-gallery-item">' . $img . '</figure>';
 				}
+				echo '</div>';
 			}
+		} else {
+			$split_class = 'sqcc-project-intro-split' . ( 'text_right' === $layout ? ' sqcc-split-reverse' : '' );
+			$media_class = 'sqcc-project-intro-media' . ( count( $images ) > 1 ? ' sqcc-media-multi' : '' );
+			echo '<div class="' . esc_attr( $split_class ) . '">';
+			echo '<div class="sqcc-project-intro-text">' . $text_html . '</div>'; // phpcs:ignore -- already-escaped markup assembled above.
+			echo '<div class="' . esc_attr( $media_class ) . '">' . implode( '', $images ) . '</div>';
 			echo '</div>';
 		}
 

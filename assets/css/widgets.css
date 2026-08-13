@@ -267,6 +267,29 @@ a.sqcc-card:hover { transform: translateY(-3px); }
 }
 
 /* ---------- Project pricing / building tables ---------- */
+.sqcc-project-intro-split {
+	display: grid;
+	grid-template-columns: 1.15fr .85fr;
+	gap: 44px;
+	align-items: start;
+}
+.sqcc-project-intro-split.sqcc-split-reverse { grid-template-columns: .85fr 1.15fr; }
+.sqcc-project-intro-split.sqcc-split-reverse .sqcc-project-intro-media { order: -1; }
+.sqcc-project-intro-text > *:last-child { margin-bottom: 0; }
+.sqcc-project-intro-media { align-self: stretch; }
+.sqcc-project-intro-media img { width: 100%; height: 100%; min-height: 340px; object-fit: cover; border-radius: 3px; display: block; }
+.sqcc-project-intro-media.sqcc-media-multi {
+	display: grid;
+	grid-template-columns: 1fr 1fr;
+	gap: 8px;
+}
+.sqcc-project-intro-media.sqcc-media-multi img { min-height: 160px; }
+@media (max-width: 900px) {
+	.sqcc-project-intro-split, .sqcc-project-intro-split.sqcc-split-reverse { grid-template-columns: 1fr; gap: 20px; }
+	.sqcc-project-intro-split.sqcc-split-reverse .sqcc-project-intro-media { order: 0; }
+	.sqcc-project-intro-media img { min-height: 220px; }
+}
+
 .sqcc-project-gallery {
 	display: grid;
 	grid-template-columns: repeat(4, 1fr);
