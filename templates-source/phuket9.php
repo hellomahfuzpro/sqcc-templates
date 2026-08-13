@@ -4,11 +4,18 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * Phuket 9 · Thailand page — docx Part 2, rebuilt from the reconciled
- * per-project data (class-seed-data.php / sqcc_phuket9_project CPT)
- * instead of the generic figures phuket9.png shipped with. Per-project
- * pricing/fees/rental-programme render live off each project post via
- * sqcc_pricing_table, so a future price update is a post edit.
+ * Phuket 9 · Thailand page — REFERENCE COPY ONLY as of this version.
+ *
+ * The client decided to keep phuket9.png's own design as the actual live
+ * page and update its content in place, rather than publish this SQCC
+ * widget rebuild — see PHUKET9-PAGE-UPDATES.md in the plugin root for the
+ * exact image/data changes that page needs. This template is kept
+ * because it's still the most convenient reference for the *correct*
+ * data: every figure below was reconciled against the client's Drive
+ * PDFs (class-seed-data.php / sqcc_phuket9_project CPT), not the generic
+ * docx/phuket9.png figures, and pricing/fees/rental-programme render
+ * live off each project's CPT post via sqcc_pricing_table, so a future
+ * price update is a post edit here too, if this ever does get generated.
  */
 function sqcc_templates_tree_phuket9() {
 	$b = 'SQCC_Templates_Builder';
@@ -77,23 +84,20 @@ function sqcc_templates_tree_phuket9() {
 			'head_eyebrow' => '',
 			'head_title'   => 'Five projects. Studios to five-bedroom seaview villas.',
 			'head_lede'    => "All five sit in Phuket's highest-occupancy tourist zones — Rawai, Kata and Karon — because location is what fills a room in September. Prices below are current developer figures, reconciled against each project's own sale-conditions documents and quoted in Thai baht with USD, AED and INR conversions for reference.",
-			'body'         => '<p id="projects">Pick a project below to see its pricing, payment terms and rental programme.</p>',
+			'body'         => '<p id="projects">Jump to: <a href="#rawayana-beachfront-village">Rawayana</a> · <a href="#phenomenon">Phenomenon</a> · <a href="#wekata-3">Wekata 3</a> · <a href="#wekaron">Wekaron</a> · <a href="#hightone">Hightone</a></p>',
 		) ) ),
 
-		// phuket9.png-style tabbed interface (pill nav, one project visible at
-		// a time) instead of 5 stacked full-page pricing sections — same
-		// underlying project data/markup either way, via
-		// SQCC_Widget_Pricing_Table::render_project_content().
-		$b::section( $b::widget( 'sqcc_project_tabs', array(
-			'show_terms' => 'yes',
-			'tabs' => array(
-				$b::row( array( 'project_id' => $project_id( 'rawayana-beachfront-village' ) ) ),
-				$b::row( array( 'project_id' => $project_id( 'phenomenon' ) ) ),
-				$b::row( array( 'project_id' => $project_id( 'wekata-3' ) ) ),
-				$b::row( array( 'project_id' => $project_id( 'wekaron' ) ) ),
-				$b::row( array( 'project_id' => $project_id( 'hightone' ) ) ),
-			),
-		) ) ),
+		// Reverted from the v0.1.7 tabbed pill-nav back to 5 stacked
+		// full-page sections per client feedback ("not liking the tab
+		// system"). This template is being kept as a reference copy of the
+		// reconciled data/structure only — the live Phuket 9 page is now
+		// going to be phuket9.png's own design with content updated in
+		// place, not this rebuild. See PHUKET9-PAGE-UPDATES.md.
+		$b::section( $b::widget( 'sqcc_pricing_table', array( 'project_id' => $project_id( 'rawayana-beachfront-village' ), 'show_terms' => 'yes' ) ) ),
+		$b::section( $b::widget( 'sqcc_pricing_table', array( 'project_id' => $project_id( 'phenomenon' ), 'show_terms' => 'yes' ) ) ),
+		$b::section( $b::widget( 'sqcc_pricing_table', array( 'project_id' => $project_id( 'wekata-3' ), 'show_terms' => 'yes' ) ) ),
+		$b::section( $b::widget( 'sqcc_pricing_table', array( 'project_id' => $project_id( 'wekaron' ), 'show_terms' => 'yes' ) ) ),
+		$b::section( $b::widget( 'sqcc_pricing_table', array( 'project_id' => $project_id( 'hightone' ), 'show_terms' => 'yes' ) ) ),
 
 		$b::section( $b::widget( 'sqcc_two_col_feature', array(
 			'bg' => 'navy', 'image_side' => 'right', 'image' => $b::image( SQCC_Templates_Images::bundled( 'wekata3-interior-3' ) ),
