@@ -187,15 +187,8 @@ function sqcc_templates_tree_phuket9() {
 				$b::row( array( 'q' => 'Why buy through SQCC rather than direct?', 'a' => 'SQCC Properties is the exclusive UAE and GCC partner for Phuket 9. You transact at the developer\'s list price, with a DET-licensed brokerage in Dubai handling documentation, remittance and follow-up in your time zone.' ) ),
 			),
 		) ) ),
-
-		$b::section( $b::widget( 'sqcc_closing_cta', array(
-			'bg' => 'gold',
-			'head_title' => "Come and see it. We'll arrange the trip.",
-			'head_lede'  => 'Tell us your budget and whether this is income, growth or somewhere to spend February. We will send the current availability, the real net-yield arithmetic, and — if you want it — a site visit.',
-			'primary_text' => 'Request availability and prices', 'primary_link' => $b::link( '#talk' ),
-			'secondary_text' => 'Book a site visit', 'secondary_link' => $b::link( 'https://wa.me/971524771023', true ),
-			'show_contact' => 'yes',
-		) ) ),
+		// No closing CTA here — the theme's site-wide footer already shows
+		// the gold CTA band on every page; this would have duplicated it.
 
 	);
 }

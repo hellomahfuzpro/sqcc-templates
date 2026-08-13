@@ -6,20 +6,27 @@ if ( ! defined( 'ABSPATH' ) ) {
 /**
  * Image sideloading into the Media Library.
  *
- * Two sources:
+ * Three sources, in order of preference:
  *  - "bundled": real Wekata3 photography, downloaded from the client's
  *    Google Drive during this build and shipped inside the plugin at
  *    assets/images/phuket9/wekata3/ — no network call needed on the
  *    client's server, so this always works offline.
- *  - "stock": free-licensed Unsplash photography for every project/page
- *    that has no client-supplied imagery yet (Rawayana, Phenomenon,
- *    Wekaron, Hightone, and the UAE/Roadshows/Home pages). Downloaded at
- *    seed time (skill gotcha #8); falls back to a labelled gradient
- *    placeholder (see SQCC_Widget_Base::render_media) if the download
- *    fails, so a blocked outbound connection never breaks the page —
- *    it just leaves an obviously-labelled slot for the client to fill.
- *    Every stock slot is listed in CONTENT-CHECKLIST.md for replacement
- *    with real photography.
+ *  - "live_site": the client's own already-uploaded media on
+ *    sqccproperties.com (property/section photos, service icons, the
+ *    hero image) — fetched read-only during this build. Preferred over
+ *    generic stock wherever a real asset already exists for the slot,
+ *    per the client's instruction to reuse what's real over what's
+ *    merely free-licensed.
+ *  - "stock": free-licensed Unsplash photography for slots with no
+ *    client-supplied or live-site equivalent (Phuket 9's Rawayana/
+ *    Phenomenon/Wekaron/Hightone projects, Roadshows event imagery,
+ *    the leadership headshot). Downloaded at seed time (skill gotcha
+ *    #8); falls back to a labelled gradient placeholder (see
+ *    SQCC_Widget_Base::render_media) if the download fails, so a
+ *    blocked outbound connection never breaks the page — it just
+ *    leaves an obviously-labelled slot for the client to fill.
+ *    Every stock/live_site slot still pending real dedicated
+ *    photography is listed in CONTENT-CHECKLIST.md.
  */
 class SQCC_Templates_Images {
 
@@ -79,6 +86,45 @@ class SQCC_Templates_Images {
 			return 0;
 		}
 		return self::cached( 'stock:' . $slug, function () use ( $map, $slug ) {
+			return self::sideload_url( $map[ $slug ], $slug );
+		} );
+	}
+
+	/**
+	 * The client's own already-uploaded media on sqccproperties.com —
+	 * fetched read-only during this build (WebFetch/curl against the live
+	 * homepage's HTML). Preferred over `stock()` wherever a real,
+	 * already-live asset exists for the slot, per the client's instruction
+	 * to reuse real assets rather than unrelated stock substitutes.
+	 */
+	private static function live_site_map() {
+		$base = 'https://sqccproperties.com/wp-content/uploads/2026/02/';
+		return array(
+			'hero'                  => $base . 'photo-1600585154526-990dced4db0d-1-683x1024.jpg',
+			'building-exterior'     => $base . 'photo-1613977257363-707ba9348227-1024x683.jpg',
+			'interior-living'       => $base . 'photo-1560185007-cde436f6a4d0-1024x683.jpg',
+			'building-exterior-2'   => $base . 'photo-1600585154340-be6161a56a0c-2-1024x683.jpg',
+			'balcony-view'          => $base . 'photo-1567496898669-ee935f5f647a-1024x683.jpg',
+			'kitchen'               => $base . 'photo-1600596542815-ffad4c1539a9-1-1024x679.jpg',
+			'tower-facade'          => $base . 'photo-1600573472592-401b489a3cdc-1-683x1024.jpg',
+			'skyline'               => $base . 'photo-1522708323590-d24dbb6b0267-1024x683.jpg',
+			'pool'                  => $base . 'photo-1564013799919-ab600027ffc6-1024x683.jpg',
+			'bedroom'               => $base . 'photo-1545324418-cc1a3fa10c00-768x1024.jpg',
+			'lobby'                 => $base . 'photo-1502672260266-1c1ef2d93688-1024x762.jpg',
+			'icon-brokerage'        => $base . 'Brokerage_1544038.png',
+			'icon-transaction'      => $base . 'Transaction_Advisory_1501340.png',
+			'icon-representation'   => $base . 'Representation_15489645.png',
+			'icon-market-research'  => $base . 'Market_Research_6012662.png',
+		);
+	}
+
+	/** Get (or sideload + cache) an attachment ID for a live-site image slug. Returns 0 on failure. */
+	public static function live_site( $slug ) {
+		$map = self::live_site_map();
+		if ( ! isset( $map[ $slug ] ) ) {
+			return 0;
+		}
+		return self::cached( 'live_site:' . $slug, function () use ( $map, $slug ) {
 			return self::sideload_url( $map[ $slug ], $slug );
 		} );
 	}
@@ -144,8 +190,10 @@ class SQCC_Templates_Images {
 		if ( is_wp_error( $tmp ) ) {
 			return 0;
 		}
+		$ext        = strtolower( pathinfo( wp_parse_url( $url, PHP_URL_PATH ), PATHINFO_EXTENSION ) );
+		$ext        = in_array( $ext, array( 'jpg', 'jpeg', 'png', 'webp', 'gif' ), true ) ? $ext : 'jpg';
 		$file_array = array(
-			'name'     => sanitize_title( $title ) . '.jpg',
+			'name'     => sanitize_title( $title ) . '.' . $ext,
 			'tmp_name' => $tmp,
 		);
 		$id = media_handle_sideload( $file_array, 0, $title );

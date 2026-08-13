@@ -99,6 +99,7 @@
 .sqcc-bg-white .sqcc-card, .sqcc-bg-paper .sqcc-card { background: var(--sqcc-card); border: 1px solid var(--sqcc-rule); border-top: 2px solid var(--sqcc-gold); border-radius: 6px; padding: 30px 26px; }
 a.sqcc-card:hover { transform: translateY(-3px); }
 .sqcc-card-icon { font-size: 28px; color: var(--sqcc-gold-dk); margin-bottom: 16px; display: block; }
+.sqcc-card-icon-image { width: 48px; height: 48px; object-fit: contain; margin-bottom: 16px; }
 .sqcc-card h3 { font-size: 20px; margin: 0 0 12px; }
 .sqcc-card p { margin: 0; font-size: 15px; line-height: 1.6; color: var(--sqcc-navy-soft); }
 @media (max-width: 940px) {
@@ -119,25 +120,34 @@ a.sqcc-card:hover { transform: translateY(-3px); }
 	background: linear-gradient(135deg, var(--sqcc-cream-2), var(--sqcc-gold-lt));
 	color: var(--sqcc-navy-ink); font-family: var(--sqcc-font-mono); font-size: 12px; text-align: center; padding: 20px;
 }
-/* badge overlay — matches the "UAE Licensed Brokerage" gold-box treatment in current-home.png; opt-in via a data attribute if a future widget adds it */
+.sqcc-media-video video { width: 100%; border-radius: 6px; display: block; aspect-ratio: 4 / 3; object-fit: cover; background: #000; }
+/* badge overlay — matches the "UAE Licensed Brokerage" gold-box treatment in current-home.png */
 .sqcc-media-badge {
 	position: absolute; left: 24px; bottom: 24px; background: var(--sqcc-gold); color: var(--sqcc-navy-ink);
 	padding: 14px 20px; border-radius: 4px; font-family: var(--sqcc-font-mono); font-size: 12px; letter-spacing: .04em;
 	box-shadow: 0 10px 26px rgba(10,21,48,.3); max-width: 60%;
 }
-.sqcc-checklist {
-	list-style: none; margin: 24px 0 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 22px 28px;
-}
+
+/* checklist — two distinct styles from current-home.png: a plain 2-col
+   grid with no icon ("Done Right"), and bordered stacked rows with a gold
+   checkmark ("SQCC Advantage"). Both share base list-reset + typography. */
+.sqcc-checklist { list-style: none; margin: 24px 0 0; padding: 0; }
 .sqcc-checklist li { display: flex; gap: 12px; align-items: flex-start; }
+.sqcc-checklist strong { font-size: 15.5px; }
+.sqcc-checklist span { display: block; font-size: 13.5px; opacity: .72; margin-top: 4px; line-height: 1.45; }
+
+.sqcc-checklist-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 22px 28px; }
+@media (max-width: 640px) { .sqcc-checklist-grid { grid-template-columns: 1fr; } }
+
+.sqcc-checklist-bordered { display: grid; gap: 12px; }
+.sqcc-checklist-bordered li { border: 1px solid var(--sqcc-rule); border-radius: 4px; padding: 14px 18px; }
+.sqcc-bg-navy .sqcc-checklist-bordered li { border-color: rgba(255,255,255,.18); }
 .sqcc-check {
 	color: var(--sqcc-navy-ink); background: var(--sqcc-gold); font-weight: 700; font-size: 12px;
 	width: 22px; height: 22px; min-width: 22px; border-radius: 4px; display: flex; align-items: center; justify-content: center;
 	margin-top: 2px;
 }
 .sqcc-bg-navy .sqcc-check { background: var(--sqcc-gold-lt); }
-.sqcc-checklist strong { font-size: 15.5px; }
-.sqcc-checklist span { display: block; font-size: 13.5px; opacity: .72; margin-top: 4px; line-height: 1.45; }
-@media (max-width: 640px) { .sqcc-checklist { grid-template-columns: 1fr; } }
 
 .sqcc-profile-area { font-family: var(--sqcc-font-mono); font-size: 12px; letter-spacing: .06em; text-transform: uppercase; opacity: .65; margin: -10px 0 16px; }
 .sqcc-signature-list { list-style: none; margin: 22px 0; padding: 0; display: grid; gap: 12px; font-size: 14.5px; border-top: 1px solid var(--sqcc-rule); padding-top: 20px; }
@@ -184,6 +194,38 @@ a.sqcc-card:hover { transform: translateY(-3px); }
 .sqcc-faq-a { max-height: 0; overflow: hidden; transition: max-height .2s ease; }
 .sqcc-faq-item.is-open .sqcc-faq-a { max-height: 600px; }
 .sqcc-faq-a p { margin: 0 0 18px; font-size: 14.5px; color: var(--sqcc-navy-soft); }
+
+/* ---------- Promo Collage ---------- */
+.sqcc-promo-collage-section { padding: 92px 0; }
+.sqcc-collage-grid {
+	display: grid; grid-template-columns: 1.1fr 1fr 1fr; grid-template-rows: 1fr 1fr;
+	gap: 18px; margin-top: 32px; min-height: 520px;
+}
+.sqcc-collage-tile { position: relative; border-radius: 6px; overflow: hidden; }
+.sqcc-collage-large { grid-column: 1; grid-row: 1 / 3; }
+.sqcc-collage-small { grid-column: span 1; grid-row: 1; }
+.sqcc-collage-wide { grid-column: 2 / 4; grid-row: 2; }
+.sqcc-collage-media { position: absolute; inset: 0; height: 100%; margin: 0; }
+.sqcc-collage-media img { width: 100%; height: 100%; object-fit: cover; border-radius: 0; }
+.sqcc-collage-media.sqcc-media-placeholder { position: absolute; inset: 0; height: 100%; }
+.sqcc-collage-overlay {
+	position: absolute; inset: 0; z-index: 1; display: flex; flex-direction: column; justify-content: flex-end;
+	padding: 22px; background: linear-gradient(180deg, rgba(10,21,48,0) 40%, rgba(10,21,48,.82) 100%);
+}
+.sqcc-collage-eyebrow { font-family: var(--sqcc-font-mono); font-size: 10.5px; letter-spacing: .1em; text-transform: uppercase; color: var(--sqcc-gold-lt); margin-bottom: 6px; }
+.sqcc-collage-heading { color: #fff; font-family: var(--sqcc-font-serif); font-size: 19px; font-weight: 500; margin-bottom: 12px; line-height: 1.25; }
+.sqcc-collage-btn { padding: 9px 16px; font-size: 12.5px; align-self: flex-start; }
+@media (max-width: 940px) {
+	.sqcc-collage-grid { grid-template-columns: 1fr 1fr; grid-template-rows: auto; min-height: 0; }
+	.sqcc-collage-large { grid-column: 1 / 3; grid-row: 1; aspect-ratio: 16/9; }
+	.sqcc-collage-small { grid-row: 2; aspect-ratio: 4/3; }
+	.sqcc-collage-wide { grid-column: 1 / 3; grid-row: 3; aspect-ratio: 16/6; }
+}
+@media (max-width: 640px) {
+	.sqcc-collage-grid { grid-template-columns: 1fr; }
+	.sqcc-collage-large, .sqcc-collage-small, .sqcc-collage-wide { grid-column: 1; }
+	.sqcc-collage-small:nth-of-type(3) { grid-row: auto; }
+}
 
 /* ---------- Quote ---------- */
 .sqcc-quote-section { text-align: center; }

@@ -78,15 +78,8 @@ function sqcc_templates_tree_insights() {
 		),
 
 		$b::section( $b::widget( 'sqcc_newsletter_bar', array() ) ), // defaults = mockup copy
-
-		$b::section( $b::widget( 'sqcc_closing_cta', array(
-			'bg' => 'cream',
-			'head_title' => 'Reading is the easy part.',
-			'head_lede'  => 'When you want the numbers applied to your own budget rather than the market\'s average, that is a twenty-minute conversation.',
-			'primary_text' => 'Book a strategy call', 'primary_link' => $b::link( '#talk' ),
-			'secondary_text' => 'Subscribe to the monthly read', 'secondary_link' => $b::link( '#' ),
-			'show_contact' => 'no',
-		) ) ),
+		// No closing CTA here — the theme's site-wide footer already shows
+		// the gold CTA band on every page; this would have duplicated it.
 
 	);
 }

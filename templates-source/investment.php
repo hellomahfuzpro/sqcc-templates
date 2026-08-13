@@ -55,7 +55,7 @@ function sqcc_templates_tree_investment() {
 		$b::section( $b::widget( 'sqcc_two_col_feature', array(
 			'bg'        => 'white',
 			'image_side' => 'right',
-			'image'      => $b::image( 0 ),
+			'image'      => $b::image( SQCC_Templates_Images::live_site( 'skyline' ) ),
 			'head_eyebrow' => 'Developer partners',
 			'head_title'   => 'Four developers. Four completely different bets.',
 			'head_lede'    => 'Most brokers show you whatever pays them best this quarter. We start at the other end of the conversation: what is this money actually meant to do? Produce yield, compound quietly, house your family, earn a visa, or become the thing you leave behind. Each of our four developer relationships answers a different one of those questions — and knowing which is which is most of the job.',
@@ -63,7 +63,7 @@ function sqcc_templates_tree_investment() {
 		) ) ),
 
 		$b::section( $b::widget( 'sqcc_profile_card', array(
-			'anchor_id' => 'samana', 'image_side' => 'right', 'image' => $b::image( SQCC_Templates_Images::stock( 'dubai-tower' ) ),
+			'anchor_id' => 'samana', 'image_side' => 'right', 'image' => $b::image( SQCC_Templates_Images::live_site( 'building-exterior' ) ),
 			'label' => 'The yield play', 'headline' => 'Private pools. Public returns.', 'area' => 'Samana Developers',
 			'body' => '<p>Samana built its name on one detail that stops people mid-viewing — a private pool on your own balcony — and a second that stops them mid-spreadsheet: payment plans that can stretch to roughly 1% a month, on some launches with no down payment at all. It is a formula built for the investor who wants the asset working before the cash is fully committed.</p><p>The delivery record backs the marketing. Samana has become one of Dubai\'s most prolific off-plan sellers, with six project handovers confirmed for 2026 and eleven more scheduled for 2027 — the sort of cadence that separates a developer from a brochure. Entry pricing across the portfolio starts in the mid-AED 600,000s*, which in most of the world buys a parking space.</p>',
 			'signature' => array(
@@ -78,7 +78,7 @@ function sqcc_templates_tree_investment() {
 		) ) ),
 
 		$b::section( $b::widget( 'sqcc_profile_card', array(
-			'anchor_id' => 'sobha', 'image_side' => 'left', 'image' => $b::image( SQCC_Templates_Images::stock( 'dubai-interior' ) ),
+			'anchor_id' => 'sobha', 'image_side' => 'left', 'image' => $b::image( SQCC_Templates_Images::live_site( 'interior-living' ) ),
 			'label' => 'The quality play', 'headline' => 'They pour their own concrete. That is the entire story.', 'area' => 'Sobha Realty',
 			'body' => '<p>Sobha does something almost no other developer in the UAE does: it builds its own buildings. Design, engineering and construction all stay in-house under what the company calls backward integration, rather than being handed to third-party contractors on the lowest bid. Founded in 1976 and in Dubai since 2003, it is the reason Sobha addresses tend to hold their value on resale while the market debates everyone else\'s finishing quality.</p><p>The portfolio now runs to fifteen master plans across the UAE, anchored by Sobha Hartland — a community of more than 11,000 residents inside Mohammed Bin Rashid City — and extended in 2026 by Sobha Sanctuary, a 37.5 million sq ft master development. If your horizon is measured in years rather than quarters, this is the shortlist.</p>',
 			'signature' => array(
@@ -93,7 +93,7 @@ function sqcc_templates_tree_investment() {
 		) ) ),
 
 		$b::section( $b::widget( 'sqcc_profile_card', array(
-			'anchor_id' => 'damac', 'image_side' => 'right', 'image' => $b::image( SQCC_Templates_Images::stock( 'dubai-skyline' ) ),
+			'anchor_id' => 'damac', 'image_side' => 'right', 'image' => $b::image( SQCC_Templates_Images::live_site( 'building-exterior-2' ) ),
 			'label' => 'The brand play', 'headline' => 'Versace on the walls. Cavalli in the lobby. Chelsea on the shirt.', 'area' => 'DAMAC Properties',
 			'body' => '<p>DAMAC has handed over roughly 50,000 homes since 2002 and currently has more than 54,000 units in planning and construction, targeting around 6,000 deliveries in 2026 alone. Scale, though, is not the headline. Branding is. DAMAC effectively invented the Dubai branded residence, partnering with Versace, Roberto Cavalli, Fendi Casa, de GRISOGONO, Pagani and Chelsea Football Club.</p><p>That matters commercially, not just aesthetically. A branded address is easier to let to an international tenant, easier to price on resale, and easier to explain to a buyer who has never set foot in Dubai. And DAMAC\'s master communities — golf, lagoons, islands, riverside — give a family somewhere to live rather than simply somewhere to own.</p>',
 			'signature' => array(
@@ -108,7 +108,7 @@ function sqcc_templates_tree_investment() {
 		) ) ),
 
 		$b::section( $b::widget( 'sqcc_profile_card', array(
-			'anchor_id' => 'bnw', 'image_side' => 'left', 'image' => $b::image( 0 ),
+			'anchor_id' => 'bnw', 'image_side' => 'left', 'image' => $b::image( SQCC_Templates_Images::live_site( 'pool' ) ),
 			'label' => 'The early-mover play', 'headline' => 'The name everyone will know in three years. Available now.', 'area' => 'BNW Developments',
 			'body' => '<p>BNW Real Estate Development was founded in 2021 and already carries a gross development value of around AED 32 billion. It became Ras Al Khaimah\'s largest private developer before turning to Dubai, where it debuted with off-plan branded residences — Tonino Lamborghini, Ramada by Wyndham, Fashion TV, Taj. Chairman Dr. Ankur Aggarwal, co-founder Vivek Anand Oberoi, and a shelf of 2025 awards including Best Luxury Innovative Real Estate Developer, Dubai.</p><p>The investment logic is straightforward. A branded residence from an established name carries the brand premium in the price on day one. A branded residence from a developer still building its reputation carries it in the exit. BNW is at the point in that curve where the entry price and the finished product have not yet met — which is precisely where early buyers make their money.</p>',
 			'signature' => array(
@@ -155,15 +155,8 @@ function sqcc_templates_tree_investment() {
 				$b::row( array( 'q' => 'What are the ongoing costs once I own it?', 'a' => 'Annual service charges, calculated per square foot and varying significantly by building and amenity level; plus management fees if you let the property. We show you the actual service charge for the specific project before you commit, because it can quietly consume a point or more of your net yield.' ) ),
 			),
 		) ) ),
-
-		$b::section( $b::widget( 'sqcc_closing_cta', array(
-			'bg' => 'gold',
-			'head_eyebrow' => '', 'head_title' => "Tell us what the money is for. We'll tell you where it goes.",
-			'head_lede' => 'Twenty minutes with a licensed adviser who has no quota to fill and no single developer to push. Bring your budget and your timeline; we will bring the arithmetic.',
-			'primary_text' => 'Book your strategy call', 'primary_link' => $b::link( '#talk' ),
-			'secondary_text' => 'WhatsApp us', 'secondary_link' => $b::link( 'https://wa.me/971524771023', true ),
-			'show_contact' => 'yes',
-		) ) ),
+		// No closing CTA here — the theme's site-wide footer already shows
+		// the gold CTA band on every page; this would have duplicated it.
 
 	);
 }

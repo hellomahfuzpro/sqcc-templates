@@ -147,15 +147,8 @@ function sqcc_templates_tree_services() {
 				$b::row( array( 'q' => 'How do you measure success?', 'a' => 'Qualified investor interactions, not attendance. We report on engagement, categorised intent, site-visit interest and pipeline handed to your team, with follow-up status tracked after the event.' ) ),
 			),
 		) ) ),
-
-		$b::section( $b::widget( 'sqcc_closing_cta', array(
-			'bg' => 'gold',
-			'head_title' => 'Where should your next hundred investors be sitting?',
-			'head_lede'  => 'Send us the project and the region you want to open. We will come back with a market read, an indicative guest profile and a delivery plan.',
-			'primary_text' => 'Plan your market activation', 'primary_link' => $b::link( '#talk' ),
-			'secondary_text' => 'Download the capability deck', 'secondary_link' => $b::link( '#talk' ),
-			'show_contact' => 'yes',
-		) ) ),
+		// No closing CTA here — the theme's site-wide footer already shows
+		// the gold CTA band on every page; this would have duplicated it.
 
 	);
 }

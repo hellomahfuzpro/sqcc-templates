@@ -40,7 +40,8 @@ class SQCC_Widget_Icon_Card_Grid extends SQCC_Widget_Base {
 		);
 
 		$repeater = new Repeater();
-		$repeater->add_control( 'icon', array( 'label' => __( 'Icon (optional dashicon class, e.g. dashicons-shield)', 'sqcc-templates' ), 'type' => Controls_Manager::TEXT ) );
+		$repeater->add_control( 'icon_image', array( 'label' => __( 'Icon image (wins over the dashicon below if both are set)', 'sqcc-templates' ), 'type' => Controls_Manager::MEDIA ) );
+		$repeater->add_control( 'icon', array( 'label' => __( 'Icon (fallback dashicon class, e.g. dashicons-shield)', 'sqcc-templates' ), 'type' => Controls_Manager::TEXT ) );
 		$repeater->add_control( 'title', array( 'label' => __( 'Card title', 'sqcc-templates' ), 'type' => Controls_Manager::TEXT ) );
 		$repeater->add_control( 'body', array( 'label' => __( 'Card body', 'sqcc-templates' ), 'type' => Controls_Manager::TEXTAREA ) );
 		$this->add_control(
@@ -64,7 +65,9 @@ class SQCC_Widget_Icon_Card_Grid extends SQCC_Widget_Base {
 		printf( '<div class="sqcc-card-grid sqcc-cols-%s">', esc_attr( $s['columns'] ) );
 		foreach ( $s['cards'] as $card ) {
 			echo '<div class="sqcc-card">';
-			if ( ! empty( $card['icon'] ) ) {
+			if ( ! empty( $card['icon_image']['url'] ) ) {
+				echo '<img class="sqcc-card-icon-image" src="' . esc_url( $card['icon_image']['url'] ) . '" alt="" loading="lazy">';
+			} elseif ( ! empty( $card['icon'] ) ) {
 				echo '<span class="sqcc-card-icon dashicons ' . esc_attr( $card['icon'] ) . '" aria-hidden="true"></span>';
 			}
 			if ( ! empty( $card['title'] ) ) {

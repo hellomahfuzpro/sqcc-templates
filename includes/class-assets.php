@@ -20,9 +20,14 @@ class SQCC_Templates_Assets {
 	}
 
 	public static function enqueue_front() {
+		// Matches the live site's own Elementor Global Kit fonts exactly
+		// (fetched from sqccproperties.com's kit CSS) — Cormorant Garamond
+		// for headings, DM Sans for body/UI text, Roboto Slab as the
+		// secondary. Elementor already loads these site-wide; this enqueue
+		// is a belt-and-suspenders fallback (e.g. the editor preview iframe).
 		wp_enqueue_style(
 			'sqcc-fonts',
-			'https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap',
+			'https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=DM+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Roboto+Slab:wght@400;500;600;700&display=swap',
 			array(),
 			null
 		);

@@ -28,22 +28,41 @@ working on their own once you rename each page — no need to edit them.
 
 ## [load-bearing] — the page will look broken without these
 
-- **Elementor Pro Form widget fields**: the field schema in
+- **Known Elementor/WordPress editor bug on this site.** The site runs
+  WordPress 6.9.1 with Elementor 4.1.4 + Pro Elements 3.35.0. That exact
+  combination hits an open, Elementor-acknowledged bug
+  ([elementor/elementor#34617](https://github.com/elementor/elementor/issues/34617),
+  [#34628](https://github.com/elementor/elementor/issues/34628)) where
+  WordPress 6.9.1's stricter script-dependency checks break Elementor's
+  Editor V2 script registration — the editor canvas loads blank for *any*
+  page, not just ones from this plugin. No fix has shipped upstream yet.
+  Workarounds: downgrade WordPress below 6.9.1, downgrade Elementor/Pro
+  Elements below 3.35.0, or wait for a patch. **In the meantime, use
+  `MANUAL-BUILD-GUIDE.md`** — every SQCC widget renders fine once the
+  editor actually loads; it's the editor's own bootstrap that's broken,
+  not this plugin's data.
+- **Elementor Form widget fields**: the field schema in
   `templates-source/insights.php` and `templates-source/contact.php` (Name /
-  Email / Which market / Message) was written against Elementor Pro's
+  Email / Which market / Message) was written against Elementor's
   documented form-field structure but **not verified against your installed
-  version** — there was no live WordPress site available while building this.
-  Open both forms in the editor after generating; if fields don't show up
-  correctly, delete and rebuild them in the editor (2 minutes) rather than
-  debugging the JSON.
+  version** (Elementor 4.1.4 + Pro Elements 3.35.0) — there was no live
+  WordPress site available while building this. Open both forms in the
+  editor after generating; if fields don't show up correctly, delete and
+  rebuild them in the editor (2 minutes) rather than debugging the JSON.
 - **`email_to` on both forms** is set to `sunil@sqccproperties.com` as a
   placeholder. Confirm the real inbox or CRM endpoint before launch — this
   was flagged as unresolved in the Insights mockup's own pre-launch notes too.
-- **Home page hero/section images**: the revised Home template
-  (`templates-source/home.php`) leaves several image slots empty (`0`) so
-  they render as labelled gradient placeholders — these should reuse the
-  actual photos already on the live homepage (`current-home.png`) when you
-  merge this draft in, rather than being left as placeholders.
+- **Full-width sections**: `_wp_page_template = elementor_header_footer` is
+  set on every generated page (the standard Elementor slug for "keep the
+  theme's header/footer, go full width"), and a CSS-level full-bleed rule
+  now backs it up unconditionally (`assets/css/tokens.css`) so section
+  backgrounds reach the browser edges even if the page-template route is
+  affected by something this plugin can't see from outside a live site
+  (theme cooperation, Pro Elements, etc). If any section still looks
+  "boxed" (the *entire* colored band sits in a narrow column, not just the
+  text inside it) after regenerating, that's now a real bug worth
+  reporting back — check the F12 inspector for what's constraining the
+  `<section class="sqcc ...">` element's width.
 
 ## [verify] — reconciled data that should get a second pair of eyes
 
@@ -83,7 +102,47 @@ working on their own once you rename each page — no need to edit them.
   reminder to refresh them — the docx is explicit that stale figures here
   are worse than no widget at all.
 
+## Fixed this round — no longer needs attention
+
+- **Fonts** now match the live site's actual Elementor Global Kit
+  (`assets/css/tokens.css` / `includes/class-assets.php`): Cormorant
+  Garamond for headings, DM Sans for body/UI text — fetched directly from
+  `sqccproperties.com`'s own kit CSS, not guessed from the Insights mockup
+  (which used Newsreader/IBM Plex, never actually live).
+- **Duplicate footer CTA removed.** All 6 templates used to end with an
+  `sqcc_closing_cta` widget — a second gold "book a call" band stacked
+  right above the theme's own site-wide footer CTA. Every template now
+  ends at its last real content section instead.
+- **Home page images** (hero, "Done Right", "SQCC Advantage", the Phuket 9/
+  Roadshows/Insights teasers, the new Promo Collage tiles) now use the
+  client's own already-uploaded photography from `sqccproperties.com`
+  (`includes/class-images.php`'s `live_site()` source), not generic stock
+  or gradient placeholders. Same for Investment's Samana/Sobha/DAMAC/BNW
+  profile images and developer-intro image — BNW in particular had no
+  image at all before this round.
+- **Real service icons**: the homepage's 4-card "Comprehensive Real Estate
+  Brokerage Services" grid uses the actual PNG icons already live on the
+  site, not text-glyph dashicons (the 2 new cards — Roadshows, Phuket 9 —
+  have no live-site icon to match, so they keep a dashicon).
+- **Homepage video**: the "Navigating Dubai's..." section plays the site's
+  actual existing video (`SQCC-trial-1-English.mp4`), not a static image.
+- **Homepage section count/depth**: split the old combined "Done Right +
+  Advantage" section into two distinct ones (matching current-home.png's
+  actual layout — plain 2×2 grid vs. bordered gold-check rows are two
+  different patterns, now both implemented), added a Roadshows teaser and
+  the Promo Collage section back in.
+
 ## [assumption] — decisions made without an explicit brief; flag to the client
+
+- **Promo Collage section** ("Elevate your experience with SQCC
+  Properties.") on Home reuses the visual layout from current-home.png but
+  **not** its copy — the live version promotes a partnership with "Aldar"
+  that isn't grounded in anything supplied for this build, so inventing
+  that partnership claim would be fabrication. This build's version
+  promotes SQCC's own already-documented services (property management,
+  resale, client support) instead, using the client's own photography as
+  placeholders. Get sign-off on this copy, or supply the real Aldar (or
+  other partner) content to use instead.
 
 - **Contact page**: no content was supplied for a dedicated Contact page
   anywhere in the docx. Built from the office/phone/email/licence block that
@@ -110,31 +169,33 @@ working on their own once you rename each page — no need to edit them.
   — this is a Menus/Customizer change, not something this plugin controls;
   make sure it's done on the live menu, not just in the generated pages.
 
-## Images still on free-licensed stock (Unsplash), not real photography
+## Images still on stock/generic photography, not dedicated real photos
 
 Real Wekata3 photography (from Drive) is used throughout the Phuket 9 page
-and its teasers. Everything below is a placeholder pending real photos from
-the client:
+and its teasers. Investment's developer profiles and Home now reuse the
+client's own already-live photography (see above) rather than unrelated
+stock — but none of it is *dedicated* photography for those specific
+sections (it's the same handful of general Dubai property photos reused
+across several slots). Everything below is a genuine placeholder pending
+real photos from the client:
 
 - Rawayana Beachfront Village, Phenomenon, Wekaron, Hightone — no photos
   exist in the supplied Drive folder for these 4 projects at all (only
   sale-conditions PDFs). Every image on their pricing panels is stock.
-- All UAE/Investment developer profile images (Samana, Sobha, DAMAC — BNW
-  has no image at all, not even stock, since none felt genuinely
-  representative — add one).
-- The Roadshows page's hero/venue imagery and case-study image.
+- The Roadshows page's hero/venue imagery and case-study image — no
+  roadshow event photography exists anywhere in the supplied material.
 - The leadership bio photo for Dr. Sunil V. Manjarekar (currently a generic
   stock portrait — replace with his real headshot before this goes live;
   publishing a stock photo under a named person's bio is the one item on
   this list that should not ship as-is even temporarily).
 
-## GitHub releases (done for v0.1.0)
+## GitHub releases
 
-Plugin Update Checker is vendored, the public repo is live at
-[github.com/hellomahfuzpro/sqcc-templates](https://github.com/hellomahfuzpro/sqcc-templates),
-and `v0.1.0` is tagged with a plugin-root zip attached as a release asset —
-that's the exact zip used for the first (manual) install. For every release
-after this one: bump `Version:` in `sqcc-templates.php`, commit, tag
-`vX.Y.Z`, and attach a fresh `git archive` zip to a new GitHub release —
-sites already running v0.1.0 will pick it up automatically under
-Plugins → Update.
+Plugin Update Checker is vendored, and the public repo is live at
+[github.com/hellomahfuzpro/sqcc-templates](https://github.com/hellomahfuzpro/sqcc-templates).
+The very first install has to be manual (Plugins → Add New → Upload the
+release zip) — auto-update only works from a version that already shipped
+the updater. After that, every new tagged release shows up under
+Plugins → Update on its own. To ship a new version: bump `Version:` in
+`sqcc-templates.php`, commit, tag `vX.Y.Z`, and attach a fresh
+`git archive` zip to a new GitHub release.

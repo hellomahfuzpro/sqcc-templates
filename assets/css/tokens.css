@@ -13,6 +13,14 @@
  * navy and gold") was written before phuket9.png was approved in navy/gold,
  * so this build keeps the approved look and flags the conflict in
  * CONTENT-CHECKLIST.md rather than silently overriding it.
+ *
+ * Fonts: match the LIVE site's actual Elementor Global Kit, not the
+ * Insights mockup — fetched sqccproperties.com's kit CSS directly
+ * (`--e-global-typography-primary-font-family: "Cormorant Garamond"`,
+ * `--e-global-typography-text-font-family: "DM Sans"`). The mono-styled
+ * eyebrow/label treatment below is DM Sans in caps + letter-spacing
+ * rather than a literal monospace font — same visual device the Insights
+ * mockup used, without introducing a typeface the live site never loads.
  */
 :root {
 	/* core palette */
@@ -38,10 +46,11 @@
 	--sqcc-maxw: 1180px;
 	--sqcc-radius: 2px;
 
-	/* type */
-	--sqcc-font-serif: "Newsreader", Georgia, "Times New Roman", serif;
-	--sqcc-font-sans: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-	--sqcc-font-mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
+	/* type — matches the live site's Elementor Global Kit exactly */
+	--sqcc-font-serif: "Cormorant Garamond", Georgia, "Times New Roman", serif;
+	--sqcc-font-sans: "DM Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+	--sqcc-font-secondary: "Roboto Slab", Georgia, serif;
+	--sqcc-font-mono: "DM Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
 }
 
 .sqcc { box-sizing: border-box; font-family: var(--sqcc-font-sans); line-height: 1.6; }
@@ -50,6 +59,24 @@
 .sqcc a { color: inherit; }
 .sqcc .sqcc-wrap { max-width: var(--sqcc-maxw); margin: 0 auto; padding: 0 40px; width: 100%; }
 @media (max-width: 720px) { .sqcc .sqcc-wrap { padding: 0 22px; } }
+
+/*
+ * Full-bleed, unconditionally. Every SQCC section is meant to span the
+ * full browser width (see current-home.png/phuket9.png — every colored
+ * band touches both edges). Elementor's own "Content Width: Full" +
+ * "elementor_header_footer" page template *should* already produce this,
+ * but that depends on the active theme cooperating with Elementor's page
+ * template mechanism, which this plugin can't verify from inside its own
+ * code. This is the standard "break out of any parent max-width" CSS
+ * trick, applied directly to every section regardless of what's wrapping
+ * it — it fixes full-bleed backgrounds even if the page-template route
+ * silently fails on a given theme/host, so the fix doesn't depend on
+ * diagnosing that root cause correctly.
+ */
+.sqcc-bg-navy, .sqcc-bg-cream, .sqcc-bg-paper, .sqcc-bg-white, .sqcc-bg-gold {
+	margin-left: calc(50% - 50vw);
+	margin-right: calc(50% - 50vw);
+}
 
 .sqcc-bg-navy { background: var(--sqcc-navy); color: #fff; }
 .sqcc-bg-cream { background: var(--sqcc-cream); color: var(--sqcc-navy-ink); }
