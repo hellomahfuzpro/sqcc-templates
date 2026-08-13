@@ -342,17 +342,11 @@ a.sqcc-card:hover { transform: translateY(-3px); }
 }
 
 /* ---------- Insights: featured / grid / press / article body ---------- */
-.sqcc-featured-grid { display: grid; grid-template-columns: 1.35fr 1fr; gap: 48px; }
-.sqcc-featured-main { text-decoration: none; color: inherit; display: block; }
+.sqcc-featured-main { text-decoration: none; color: inherit; display: block; max-width: 760px; }
 .sqcc-chip-row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
 .sqcc-chip { font-family: var(--sqcc-font-mono); font-size: 10.5px; letter-spacing: .08em; text-transform: uppercase; padding: 4px 9px; border: 1px solid var(--sqcc-rule); border-radius: 2px; color: var(--sqcc-navy-soft); }
 .sqcc-chip-cat { border-color: var(--sqcc-gold-dk); color: var(--sqcc-gold-dk); }
 .sqcc-featured-main h3 { font-family: var(--sqcc-font-serif); font-size: clamp(26px, 3.2vw, 38px); margin: 0 0 16px; }
-.sqcc-featured-side { border-left: 1px solid var(--sqcc-rule); padding-left: 34px; }
-.sqcc-featured-side h4 { font-family: var(--sqcc-font-mono); font-size: 11px; letter-spacing: .12em; text-transform: uppercase; opacity: .6; margin: 0 0 16px; }
-.sqcc-keynum { border-bottom: 1px solid var(--sqcc-rule-2); padding: 12px 0; }
-.sqcc-keynum b { display: block; font-family: var(--sqcc-font-mono); font-size: 23px; }
-.sqcc-keynum span { font-size: 12.5px; opacity: .7; }
 .sqcc-byline { font-family: var(--sqcc-font-mono); font-size: 11px; opacity: .6; margin-top: 14px; }
 .sqcc-stand { font-size: 15.5px; color: var(--sqcc-navy-soft); line-height: 1.55; margin: 0 0 12px; }
 .sqcc-filters { display: flex; gap: 8px; flex-wrap: wrap; margin: 20px 0 30px; }
@@ -364,7 +358,6 @@ a.sqcc-card:hover { transform: translateY(-3px); }
 .sqcc-press-item h3 { font-family: var(--sqcc-font-serif); font-size: 19px; margin: 0 0 4px; }
 .sqcc-press-item p { margin: 0; font-size: 13.5px; opacity: .75; }
 .sqcc-draft-flag { font-family: var(--sqcc-font-mono); font-size: 10px; color: var(--sqcc-amber); background: var(--sqcc-amber-bg); padding: 2px 6px; border-radius: 2px; margin-left: 6px; }
-@media (max-width: 940px) { .sqcc-featured-grid { grid-template-columns: 1fr; } .sqcc-featured-side { border-left: 0; border-top: 1px solid var(--sqcc-rule); padding-left: 0; padding-top: 24px; } }
 
 /* ---------- Article body (single Insight post) ---------- */
 .sqcc-article-body { max-width: 720px; margin: 0 auto; font-size: 17px; line-height: 1.72; }

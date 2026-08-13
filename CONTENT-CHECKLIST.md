@@ -62,9 +62,10 @@ created**, even ones that looked fine, before trusting them.
 
 1. Install **Elementor** and **Elementor Pro** on the site if not already active.
 2. Install this plugin (Plugins → Add New → Upload → the release zip), activate it.
-   Activation seeds the 5 Phuket 9 project posts and the 16 Insights posts
-   (13 articles + 3 draft press releases) — check **Phuket 9 Projects** and
-   **Insights** in the admin menu to confirm.
+   Activation seeds the 5 Phuket 9 project posts — check **Phuket 9 Projects**
+   in the admin menu to confirm. Insights is **not** seeded — it's just the
+   site's ordinary Posts/Categories (v0.2.1+; see below), so articles go in
+   through **Posts → Add New** like any WordPress blog post, no separate menu.
 3. Go to **SQCC Templates** in the admin menu and Generate each of the 6 pages.
    Each lands as a **draft** — review in the Elementor editor before publishing.
 
@@ -131,14 +132,19 @@ created**, even ones that looked fine, before trusting them.
   Beachfront Village project (the matching condo product) — confirm that's
   correct; the Villas sheet may belong to the separate resale-only listing
   under "1. Phuket9 Ready projects" in Drive.
-- **Insights bylines**: every seeded article is attributed to "SQCC Research
-  Desk" (the mockup's own placeholder). The mockup's editor note explicitly
-  flags this — named authors "perform materially better for trust and
-  search." Replace before publishing.
-- **Insights press releases** were seeded as **drafts**, not published —
-  they need sign-off (date, quotes, figures) per the mockup's own
-  pre-launch checklist. The media-contact block currently says
-  `[NAME REQUIRED]` — fill in before publishing any of the three.
+- **Insights is no longer a separate content type (v0.2.1+).** Earlier
+  versions auto-seeded 13 articles + 3 press releases as a custom
+  "sqcc_insight" post type on activation — removed per client instruction:
+  Insights is just the site's ordinary blog. Updating to v0.2.1+ deletes
+  any of those already-seeded posts automatically (one-time cleanup, see
+  `sqcc-templates.php`). The original article/press copy (still real,
+  usable writing — ported from the client's own Insights mockup) is kept
+  as reference-only data in `includes/class-seed-data.php`'s `articles()`
+  / `press_releases()` methods, for manual copy-paste into **Posts → Add
+  New** — nothing imports it automatically. Featured article = mark a post
+  **Sticky** (Post → Visibility → Stick to the top); Press releases = a
+  "Press Releases" category, matched by the SQCC Insights Grid widget's
+  "Press releases category slug" setting (defaults to `press-releases`).
 - **Market Pulse figures** ("as at 4 August 2026") are the mockup's last
   snapshot, editable directly in the widget's panel. Set a recurring
   reminder to refresh them — the docx is explicit that stale figures here

@@ -12,13 +12,14 @@ if ( ! defined( 'ABSPATH' ) ) {
  * SQCC Website Content.docx / phuket9.png — see the plan's reconciliation
  * table and CONTENT-CHECKLIST.md for what changed and why.
  *
- * Insights: ported from SQCC Insights Page.html's ARTICLES/PRESS arrays
- * into real posts, so the "working newsroom" the docx asks for runs on
- * ordinary WP Posts (dateModified, RSS, taxonomy filtering) instead of a
- * hardcoded JS array. Category labels are reconciled to the docx's
- * canonical six (§03): the mockup's "Investor Analysis" tag maps to
- * "Investor Guides", the closest canonical category — a label fix only,
- * article copy is untouched.
+ * Insights used to be auto-seeded here as a custom "sqcc_insight" post
+ * type — removed per client instruction (Insights = the ordinary WP blog,
+ * not a separate content type, and no auto-created dummy posts). The
+ * article/press-release copy ported from SQCC Insights Page.html is kept
+ * below (articles() / press_releases()) as reference-only data — real,
+ * client-relevant copywriting nobody asked to have deleted, just no
+ * longer wired to anything. See sqcc-templates.php's cleanup routine for
+ * how the previously-seeded CPT posts get removed from existing installs.
  *
  * Idempotent: every insert is guarded by a "_sqcc_seed_key" meta lookup,
  * so re-running seed_*() (e.g. re-activating the plugin) never duplicates.
@@ -306,108 +307,7 @@ class SQCC_Templates_Seed_Data {
 		);
 	}
 
-	/* =====================================================================
-	 * INSIGHTS — categories, articles, press releases
-	 * ===================================================================== */
-
-	public static function seed_insights() {
-		$term_ids = self::seed_categories();
-		self::seed_articles( $term_ids );
-		self::seed_press( $term_ids );
-	}
-
-	private static function seed_categories() {
-		$ids = array();
-		foreach ( SQCC_Templates_CPT_Insight::default_categories() as $slug => $label ) {
-			$term = term_exists( $slug, SQCC_Templates_CPT_Insight::TAXONOMY );
-			if ( ! $term ) {
-				$term = wp_insert_term( $label, SQCC_Templates_CPT_Insight::TAXONOMY, array( 'slug' => $slug ) );
-			}
-			if ( ! is_wp_error( $term ) ) {
-				$ids[ $slug ] = is_array( $term ) ? $term['term_id'] : $term;
-			}
-		}
-		return $ids;
-	}
-
-	/** Mockup "cat" label → canonical docx §03 taxonomy slug. */
-	private static function cat_slug( $mockup_cat ) {
-		$map = array(
-			'Market Reports'     => 'market-reports',
-			'Regulation & Visas' => 'regulation-visas',
-			'Developer News'     => 'developer-news',
-			'Investor Analysis'  => 'investor-guides', // reconciled — see class docblock
-		);
-		return isset( $map[ $mockup_cat ] ) ? $map[ $mockup_cat ] : 'market-reports';
-	}
-
-	private static function seed_articles( $term_ids ) {
-		foreach ( self::articles() as $a ) {
-			if ( self::find_by_seed_key( SQCC_Templates_CPT_Insight::POST_TYPE, $a['id'] ) ) {
-				continue;
-			}
-			$post_id = wp_insert_post(
-				array(
-					'post_type'    => SQCC_Templates_CPT_Insight::POST_TYPE,
-					'post_title'   => $a['title'],
-					'post_name'    => $a['id'],
-					'post_excerpt' => $a['stand'],
-					'post_content' => $a['body'],
-					'post_date'    => $a['date'] . ' 09:00:00',
-					'post_status'  => 'publish',
-				)
-			);
-			if ( is_wp_error( $post_id ) || ! $post_id ) {
-				continue;
-			}
-			$slug = self::cat_slug( $a['cat'] );
-			if ( isset( $term_ids[ $slug ] ) ) {
-				wp_set_object_terms( $post_id, array( (int) $term_ids[ $slug ] ), SQCC_Templates_CPT_Insight::TAXONOMY );
-			}
-			update_post_meta( $post_id, '_sqcc_seed_key', $a['id'] );
-			update_post_meta( $post_id, '_sqcc_standfirst', $a['stand'] );
-			update_post_meta( $post_id, '_sqcc_byline_name', 'SQCC Research Desk' ); // [verify] see CONTENT-CHECKLIST.md — named author before launch
-			update_post_meta( $post_id, '_sqcc_reading_time', $a['read'] );
-			update_post_meta( $post_id, '_sqcc_market', $a['mkt'] );
-			update_post_meta( $post_id, '_sqcc_featured', ! empty( $a['featured'] ) );
-			update_post_meta( $post_id, '_sqcc_keynums', isset( $a['keynums'] ) ? $a['keynums'] : array() );
-			update_post_meta( $post_id, '_sqcc_sources', isset( $a['sources'] ) ? $a['sources'] : array() );
-			update_post_meta( $post_id, '_sqcc_disclosure', isset( $a['disclosure'] ) ? $a['disclosure'] : '' );
-			update_post_meta( $post_id, '_sqcc_is_press', false );
-		}
-	}
-
-	private static function seed_press( $term_ids ) {
-		$boiler = "\n\n" . '<p><strong>About SQCC Properties</strong><br>SQCC Properties L.L.C is a real estate brokerage licensed by the Department of Economy &amp; Tourism in Dubai, operating across two markets: direct developer access in the UAE, and exclusive UAE and GCC representation for Phuket 9 Real Estate Development in Thailand. The company also delivers international investor roadshows for developers seeking entry into new markets, with events held across India, the UAE, the United Kingdom, the United States and Africa.</p>'
-			. '<p><strong>Media contact</strong><br>[NAME REQUIRED — see CONTENT-CHECKLIST.md] · media@sqccproperties.com · +971 50 534 3653<br>Smart Heights by DAMAC, Office 1408, Barsha Heights, Dubai, UAE</p>';
-
-		foreach ( self::press_releases() as $p ) {
-			if ( self::find_by_seed_key( SQCC_Templates_CPT_Insight::POST_TYPE, $p['id'] ) ) {
-				continue;
-			}
-			$post_id = wp_insert_post(
-				array(
-					'post_type'    => SQCC_Templates_CPT_Insight::POST_TYPE,
-					'post_title'   => $p['title'],
-					'post_name'    => $p['id'],
-					'post_excerpt' => $p['summary'],
-					'post_content' => $p['body'] . $boiler,
-					'post_date'    => $p['date'] . ' 09:00:00',
-					'post_status'  => 'draft', // press releases need sign-off before publish — see CONTENT-CHECKLIST.md
-				)
-			);
-			if ( is_wp_error( $post_id ) || ! $post_id ) {
-				continue;
-			}
-			if ( isset( $term_ids['press-releases'] ) ) {
-				wp_set_object_terms( $post_id, array( (int) $term_ids['press-releases'] ), SQCC_Templates_CPT_Insight::TAXONOMY );
-			}
-			update_post_meta( $post_id, '_sqcc_seed_key', $p['id'] );
-			update_post_meta( $post_id, '_sqcc_standfirst', $p['summary'] );
-			update_post_meta( $post_id, '_sqcc_is_press', true );
-		}
-	}
-
+	/** Shared by seed_phuket9_projects() above — still in active use. */
 	private static function find_by_seed_key( $post_type, $seed_key ) {
 		$q = get_posts(
 			array(
@@ -421,6 +321,12 @@ class SQCC_Templates_Seed_Data {
 		);
 		return ! empty( $q ) ? $q[0] : 0;
 	}
+
+	/* =====================================================================
+	 * INSIGHTS — reference copy only, see class docblock. Nothing below
+	 * this point is called by anything; kept so the copywriting isn't
+	 * silently lost when the sqcc_insight CPT seeding was removed.
+	 * ===================================================================== */
 
 	/**
 	 * The 13 articles, ported verbatim from SQCC Insights Page.html's

@@ -6,11 +6,14 @@ if ( ! defined( 'ABSPATH' ) ) {
 use Elementor\Controls_Manager;
 
 /**
- * Insights Grid — queries the sqcc_insight CPT: manually-pinned featured
- * article, category filter chips (client-side, via frontend.js), the
- * three-column card grid, and (in "press" mode) the reverse-chronological
- * press list. One widget, two modes, so the Insights page composes from
- * two instances rather than one monolithic block.
+ * Insights Grid — queries WordPress's own Posts + Categories. Insights is
+ * the site's ordinary blog, not a separate content type (a dedicated
+ * "sqcc_insight" post type shipped in earlier versions and was removed —
+ * see class-seed-data.php's docblock). Featured slot = WP's native Sticky
+ * Post; standfirst = native excerpt; byline = native post author; reading
+ * time is computed from word count, no meta needed. One widget, three
+ * modes, so the Insights page composes from separate instances rather
+ * than one monolithic block.
  */
 class SQCC_Widget_Insights_Grid extends SQCC_Widget_Base {
 
@@ -34,61 +37,73 @@ class SQCC_Widget_Insights_Grid extends SQCC_Widget_Base {
 			)
 		);
 		$this->add_control( 'posts_per_page', array( 'label' => __( 'Articles to show', 'sqcc-templates' ), 'type' => Controls_Manager::NUMBER, 'default' => 9 ) );
+		$this->add_control(
+			'press_category',
+			array(
+				'label'       => __( 'Press releases category slug', 'sqcc-templates' ),
+				'type'        => Controls_Manager::TEXT,
+				'default'     => 'press-releases',
+				'description' => __( 'The Posts → Categories slug whose posts count as press releases in "Press & announcements" mode, and are excluded from the regular article grid.', 'sqcc-templates' ),
+			)
+		);
 		$this->end_controls_section();
 	}
 
-	private function reading_meta( $post_id ) {
-		$read   = get_post_meta( $post_id, '_sqcc_reading_time', true );
-		$byline = get_post_meta( $post_id, '_sqcc_byline_name', true );
-		return trim( ( $byline ? $byline . ' · ' : '' ) . get_the_date( 'j F Y', $post_id ) . ( $read ? ' · ' . $read . ' read' : '' ) );
+	private function press_category_id( $slug ) {
+		$term = get_category_by_slug( $slug );
+		return $term ? (int) $term->term_id : 0;
+	}
+
+	private function reading_time( $post_id ) {
+		$words = str_word_count( wp_strip_all_tags( get_post_field( 'post_content', $post_id ) ) );
+		return max( 1, (int) round( $words / 200 ) ) . ' ' . __( 'min', 'sqcc-templates' );
+	}
+
+	private function byline( $post_id ) {
+		$author = get_the_author_meta( 'display_name', get_post_field( 'post_author', $post_id ) );
+		return trim( ( $author ? $author . ' · ' : '' ) . get_the_date( 'j F Y', $post_id ) . ' · ' . $this->reading_time( $post_id ) . ' ' . __( 'read', 'sqcc-templates' ) );
 	}
 
 	private function render_featured() {
+		$sticky = get_option( 'sticky_posts' );
+		if ( empty( $sticky ) || ! is_array( $sticky ) ) {
+			return;
+		}
 		$q = new WP_Query(
 			array(
-				'post_type'      => SQCC_Templates_CPT_Insight::POST_TYPE,
+				'post_type'      => 'post',
+				'post__in'       => $sticky,
+				'orderby'        => 'post__in',
 				'posts_per_page' => 1,
-				'meta_key'       => '_sqcc_featured',
-				'meta_value'     => '1',
 			)
 		);
 		if ( ! $q->have_posts() ) {
 			return;
 		}
 		$q->the_post();
-		$id      = get_the_ID();
-		$cats    = get_the_terms( $id, SQCC_Templates_CPT_Insight::TAXONOMY );
-		$cat_name = ( $cats && ! is_wp_error( $cats ) ) ? $cats[0]->name : '';
-		$stand   = get_post_meta( $id, '_sqcc_standfirst', true );
-		$keynums = get_post_meta( $id, '_sqcc_keynums', true );
+		$id       = get_the_ID();
+		$cats     = get_the_category( $id );
+		$cat_name = $cats ? $cats[0]->name : '';
 		?>
 		<section class="sqcc sqcc-featured-article sqcc-bg-white">
-			<div class="sqcc-wrap sqcc-featured-grid">
+			<div class="sqcc-wrap">
 				<a href="<?php the_permalink(); ?>" class="sqcc-featured-main">
 					<div class="sqcc-chip-row">
 						<span class="sqcc-chip sqcc-chip-cat"><?php esc_html_e( 'Featured', 'sqcc-templates' ); ?></span>
 						<?php if ( $cat_name ) : ?><span class="sqcc-chip"><?php echo esc_html( $cat_name ); ?></span><?php endif; ?>
 					</div>
 					<h3><?php the_title(); ?></h3>
-					<p class="sqcc-stand"><?php echo esc_html( $stand ); ?></p>
-					<p class="sqcc-byline"><?php echo esc_html( $this->reading_meta( $id ) ); ?></p>
+					<p class="sqcc-stand"><?php echo esc_html( get_the_excerpt() ); ?></p>
+					<p class="sqcc-byline"><?php echo esc_html( $this->byline( $id ) ); ?></p>
 				</a>
-				<?php if ( is_array( $keynums ) && $keynums ) : ?>
-				<div class="sqcc-featured-side">
-					<h4><?php esc_html_e( 'By the numbers', 'sqcc-templates' ); ?></h4>
-					<?php foreach ( $keynums as $n ) : ?>
-						<div class="sqcc-keynum"><b><?php echo esc_html( $n[0] ); ?></b><span><?php echo esc_html( $n[1] ); ?></span></div>
-					<?php endforeach; ?>
-				</div>
-				<?php endif; ?>
 			</div>
 		</section>
 		<?php
 		wp_reset_postdata();
 	}
 
-	private function render_articles( $per_page ) {
-		$cats = get_terms( array( 'taxonomy' => SQCC_Templates_CPT_Insight::TAXONOMY, 'hide_empty' => true ) );
+	private function render_articles( $per_page, $press_category ) {
+		$cats = get_categories( array( 'hide_empty' => true, 'exclude' => array_filter( array( $this->press_category_id( $press_category ) ) ) ) );
 		?>
 		<section class="sqcc sqcc-insights-grid sqcc-bg-paper">
 			<div class="sqcc-wrap">
@@ -103,29 +118,24 @@ class SQCC_Widget_Insights_Grid extends SQCC_Widget_Base {
 					<?php
 					$q = new WP_Query(
 						array(
-							'post_type'      => SQCC_Templates_CPT_Insight::POST_TYPE,
-							'posts_per_page' => (int) $per_page,
-							'meta_query'     => array(
-								array( 'key' => '_sqcc_featured', 'compare' => 'NOT EXISTS' ),
-							),
-							'tax_query'      => array(
-								array( 'taxonomy' => SQCC_Templates_CPT_Insight::TAXONOMY, 'field' => 'slug', 'terms' => 'press-releases', 'operator' => 'NOT IN' ),
-							),
+							'post_type'           => 'post',
+							'posts_per_page'      => (int) $per_page,
+							'ignore_sticky_posts' => 1,
+							'category__not_in'    => array_filter( array( $this->press_category_id( $press_category ) ) ),
 						)
 					);
 					if ( $q->have_posts() ) :
 						while ( $q->have_posts() ) : $q->the_post();
-							$id      = get_the_ID();
-							$stand   = get_post_meta( $id, '_sqcc_standfirst', true );
-							$cats_t  = get_the_terms( $id, SQCC_Templates_CPT_Insight::TAXONOMY );
-							$cat_slug = ( $cats_t && ! is_wp_error( $cats_t ) ) ? $cats_t[0]->slug : '';
-							$cat_name = ( $cats_t && ! is_wp_error( $cats_t ) ) ? $cats_t[0]->name : '';
+							$id       = get_the_ID();
+							$cats_t   = get_the_category( $id );
+							$cat_slug = $cats_t ? $cats_t[0]->slug : '';
+							$cat_name = $cats_t ? $cats_t[0]->name : '';
 							?>
 							<a href="<?php the_permalink(); ?>" class="sqcc-card" data-cat="<?php echo esc_attr( $cat_slug ); ?>">
 								<div class="sqcc-chip-row"><span class="sqcc-chip"><?php echo esc_html( $cat_name ); ?></span></div>
 								<h3><?php the_title(); ?></h3>
-								<p><?php echo esc_html( $stand ); ?></p>
-								<p class="sqcc-byline"><?php echo esc_html( $this->reading_meta( $id ) ); ?></p>
+								<p><?php echo esc_html( get_the_excerpt() ); ?></p>
+								<p class="sqcc-byline"><?php echo esc_html( $this->byline( $id ) ); ?></p>
 							</a>
 							<?php
 						endwhile;
@@ -140,15 +150,13 @@ class SQCC_Widget_Insights_Grid extends SQCC_Widget_Base {
 		<?php
 	}
 
-	private function render_press() {
+	private function render_press( $press_category ) {
 		$q = new WP_Query(
 			array(
-				'post_type'      => SQCC_Templates_CPT_Insight::POST_TYPE,
+				'post_type'      => 'post',
 				'posts_per_page' => -1,
 				'post_status'    => array( 'publish', 'draft' ),
-				'tax_query'      => array(
-					array( 'taxonomy' => SQCC_Templates_CPT_Insight::TAXONOMY, 'field' => 'slug', 'terms' => 'press-releases' ),
-				),
+				'category_name'  => $press_category,
 			)
 		);
 		?>
@@ -159,7 +167,7 @@ class SQCC_Widget_Insights_Grid extends SQCC_Widget_Base {
 					<a href="<?php the_permalink(); ?>" class="sqcc-press-item">
 						<time><?php echo esc_html( get_the_date( 'j F Y', $id ) ); ?></time>
 						<div><h3><?php the_title(); ?><?php if ( 'draft' === get_post_status( $id ) ) : ?> <span class="sqcc-draft-flag">DRAFT — pending sign-off</span><?php endif; ?></h3>
-						<p><?php echo esc_html( get_post_meta( $id, '_sqcc_standfirst', true ) ); ?></p></div>
+						<p><?php echo esc_html( get_the_excerpt() ); ?></p></div>
 					</a>
 				<?php endwhile; wp_reset_postdata(); endif; ?>
 			</div>
@@ -168,16 +176,17 @@ class SQCC_Widget_Insights_Grid extends SQCC_Widget_Base {
 	}
 
 	protected function render() {
-		$s = $this->get_settings_for_display();
+		$s              = $this->get_settings_for_display();
+		$press_category = ! empty( $s['press_category'] ) ? $s['press_category'] : 'press-releases';
 		switch ( $s['mode'] ) {
 			case 'featured':
 				$this->render_featured();
 				break;
 			case 'press':
-				$this->render_press();
+				$this->render_press( $press_category );
 				break;
 			default:
-				$this->render_articles( $s['posts_per_page'] );
+				$this->render_articles( $s['posts_per_page'], $press_category );
 		}
 	}
 }

@@ -7,8 +7,9 @@ if ( ! defined( 'ABSPATH' ) ) {
  * Insights page — ported from SQCC Insights Page.html's design (market
  * pulse, featured slot, filter-chip grid, press list) wrapped in the
  * theme's real header/footer instead of the mockup's own navy masthead.
- * Articles/press render live from the sqcc_insight CPT (see
- * class-seed-data.php) rather than the mockup's hardcoded JS array.
+ * Articles/press render live from WordPress's own Posts + Categories
+ * (Insights is the ordinary blog, not a separate content type) rather
+ * than the mockup's hardcoded JS array — see class-insights-grid.php.
  */
 function sqcc_templates_tree_insights() {
 	$b = 'SQCC_Templates_Builder';

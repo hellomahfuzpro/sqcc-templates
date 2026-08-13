@@ -101,10 +101,11 @@ No closing CTA.
    [verify] the exact field setup against your Elementor version)
 7. SQCC Newsletter Bar (defaults already match — no copy needed)
 
-No closing CTA. Note: articles/press/market-pulse content lives in the
-**Insights** and **Phuket 9 Projects** admin menus as real posts, not in
-the PHP file — the Insights Grid widgets just need the right **Mode**
-selected, nothing to paste in.
+No closing CTA. Note: articles are ordinary WordPress **Posts** (Insights
+isn't a separate admin menu — see CONTENT-CHECKLIST.md), Phuket 9 pricing
+lives in the **Phuket 9 Projects** menu, and market-pulse figures are
+editable directly in that widget's panel — the Insights Grid widgets just
+need the right **Mode** selected, nothing to paste in.
 
 ## Home — `templates-source/home.php`
 
