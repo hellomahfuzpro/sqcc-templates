@@ -17,6 +17,36 @@ class SQCC_Templates_Admin {
 		add_action( 'admin_menu', array( __CLASS__, 'menu' ) );
 		add_action( 'admin_post_sqcc_generate_page', array( __CLASS__, 'handle_generate' ) );
 		add_action( 'admin_post_sqcc_resync_templates', array( __CLASS__, 'handle_resync' ) );
+		add_action( 'admin_post_sqcc_export_json', array( __CLASS__, 'handle_export_json' ) );
+	}
+
+	/**
+	 * Streams the real `_elementor_data` for a generated page as a
+	 * downloadable .json file — the actual data Elementor renders,
+	 * built from this site's own post/attachment IDs (a hand-typed
+	 * version would have wrong IDs and silently break pricing tables/
+	 * images). Useful while the site's editor-loading bug (see
+	 * CONTENT-CHECKLIST.md) makes the visual editor unusable — this
+	 * bypasses it entirely, since it's a plain PHP read of postmeta,
+	 * not a call into the broken Editor V2 JS.
+	 */
+	public static function handle_export_json() {
+		if ( ! current_user_can( self::CAP ) ) {
+			wp_die( esc_html__( 'Not allowed.', 'sqcc-templates' ) );
+		}
+		check_admin_referer( 'sqcc_export_json' );
+		$page_id = isset( $_GET['page_id'] ) ? absint( $_GET['page_id'] ) : 0;
+		$data    = $page_id ? get_post_meta( $page_id, '_elementor_data', true ) : '';
+		if ( ! $page_id || ! $data ) {
+			wp_die( esc_html__( 'No _elementor_data found for that page — generate it first.', 'sqcc-templates' ) );
+		}
+		// Pretty-print for readability; re-encoding is safe since it's already valid JSON (the empty-data guard in generate_page() ensures that).
+		$pretty = wp_json_encode( json_decode( $data, true ), JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES );
+		nocache_headers();
+		header( 'Content-Type: application/json; charset=utf-8' );
+		header( 'Content-Disposition: attachment; filename="' . sanitize_file_name( get_post_field( 'post_name', $page_id ) ) . '.json"' );
+		echo $pretty; // phpcs:ignore WordPress.Security.EscapeOutput -- raw JSON download, not HTML output
+		exit;
 	}
 
 	/** Re-syncs every Elementor Library entry from templates-source/*.php without touching any already-generated page. */
@@ -78,6 +108,7 @@ class SQCC_Templates_Admin {
 			<h1><?php esc_html_e( 'SQCC Page Templates', 'sqcc-templates' ); ?></h1>
 			<p><?php esc_html_e( 'Pick a page below and hit Generate — it builds a draft page from the current template design, wrapped in your theme\'s normal header and footer. Review it in the editor, then hit Publish when you\'re happy.', 'sqcc-templates' ); ?></p>
 			<p><?php esc_html_e( 'Every generated page lands at a /draft-... URL on purpose, so it can never collide with (or replace) a real page already at the final address. Once a page looks right, rename its slug from Pages → Quick Edit to the real URL you want — Regenerate afterwards only touches pages still at the /draft-... slug shown below, so a renamed page is safe from being overwritten.', 'sqcc-templates' ); ?></p>
+			<p><?php esc_html_e( 'If the Elementor editor shows a blank canvas for you right now, use Preview instead — it renders on the front end, which does not go through the same code path. "Download JSON" gives you the exact _elementor_data this page was generated with, straight from this site\'s database, if you need to inspect or hand it to someone.', 'sqcc-templates' ); ?></p>
 
 			<?php if ( ! empty( $_GET['sqcc_error'] ) ) : ?>
 				<div class="notice notice-error"><p><?php echo esc_html( wp_unslash( $_GET['sqcc_error'] ) ); ?></p></div>
@@ -126,6 +157,7 @@ class SQCC_Templates_Admin {
 							<?php if ( $existing_id ) : ?>
 								<a class="button" href="<?php echo esc_url( admin_url( 'post.php?post=' . $existing_id . '&action=elementor' ) ); ?>"><?php esc_html_e( 'Edit', 'sqcc-templates' ); ?></a>
 								<a class="button" href="<?php echo esc_url( get_permalink( $existing_id ) ); ?>" target="_blank"><?php esc_html_e( 'Preview', 'sqcc-templates' ); ?></a>
+								<a class="button" href="<?php echo esc_url( wp_nonce_url( admin_url( 'admin-post.php?action=sqcc_export_json&page_id=' . $existing_id ), 'sqcc_export_json' ) ); ?>"><?php esc_html_e( 'Download JSON', 'sqcc-templates' ); ?></a>
 							<?php endif; ?>
 						</td>
 					</tr>
