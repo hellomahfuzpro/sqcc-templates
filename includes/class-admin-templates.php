@@ -77,6 +77,7 @@ class SQCC_Templates_Admin {
 		<div class="wrap">
 			<h1><?php esc_html_e( 'SQCC Page Templates', 'sqcc-templates' ); ?></h1>
 			<p><?php esc_html_e( 'Pick a page below and hit Generate — it builds a draft page from the current template design, wrapped in your theme\'s normal header and footer. Review it in the editor, then hit Publish when you\'re happy.', 'sqcc-templates' ); ?></p>
+			<p><?php esc_html_e( 'Every generated page lands at a /draft-... URL on purpose, so it can never collide with (or replace) a real page already at the final address. Once a page looks right, rename its slug from Pages → Quick Edit to the real URL you want — Regenerate afterwards only touches pages still at the /draft-... slug shown below, so a renamed page is safe from being overwritten.', 'sqcc-templates' ); ?></p>
 
 			<?php if ( ! empty( $_GET['sqcc_error'] ) ) : ?>
 				<div class="notice notice-error"><p><?php echo esc_html( wp_unslash( $_GET['sqcc_error'] ) ); ?></p></div>

@@ -21,6 +21,15 @@ class SQCC_Templates_Templates {
 
 	const SEED_META = '_sqcc_template_seed_key';
 
+	/**
+	 * Every page_slug below is prefixed "draft-" on purpose: generating a
+	 * page must never silently collide with (and overwrite) a real page
+	 * that already lives at the final URL — e.g. an existing /services or
+	 * /phuket-9 on the live site. Rename the slug to its real, final form
+	 * from Pages → Quick Edit once a draft has been reviewed and is ready
+	 * to go live; regenerating afterwards will not touch that renamed
+	 * page, since generate_page() only matches on the slug listed here.
+	 */
 	public static function registry() {
 		return array(
 			'investment' => array(
@@ -28,42 +37,42 @@ class SQCC_Templates_Templates {
 				'builder'    => 'sqcc_templates_tree_investment',
 				'file'       => 'investment.php',
 				'page_title' => 'Investment',
-				'page_slug'  => 'uae-properties',
+				'page_slug'  => 'draft-uae-properties',
 			),
 			'phuket9' => array(
 				'title'      => __( 'SQCC — Phuket 9 · Thailand', 'sqcc-templates' ),
 				'builder'    => 'sqcc_templates_tree_phuket9',
 				'file'       => 'phuket9.php',
 				'page_title' => 'Phuket 9 – Thailand',
-				'page_slug'  => 'phuket-9',
+				'page_slug'  => 'draft-phuket-9',
 			),
 			'services' => array(
 				'title'      => __( 'SQCC — Services (Roadshows)', 'sqcc-templates' ),
 				'builder'    => 'sqcc_templates_tree_services',
 				'file'       => 'services-roadshows.php',
 				'page_title' => 'Services',
-				'page_slug'  => 'services',
+				'page_slug'  => 'draft-services',
 			),
 			'insights' => array(
 				'title'      => __( 'SQCC — Insights', 'sqcc-templates' ),
 				'builder'    => 'sqcc_templates_tree_insights',
 				'file'       => 'insights.php',
 				'page_title' => 'Insights',
-				'page_slug'  => 'insights-hub',
+				'page_slug'  => 'draft-insights',
 			),
 			'home' => array(
 				'title'      => __( 'SQCC — Home (revised)', 'sqcc-templates' ),
 				'builder'    => 'sqcc_templates_tree_home',
 				'file'       => 'home.php',
 				'page_title' => 'Home (revised)',
-				'page_slug'  => 'home-revised',
+				'page_slug'  => 'draft-home',
 			),
 			'contact' => array(
 				'title'      => __( 'SQCC — Contact', 'sqcc-templates' ),
 				'builder'    => 'sqcc_templates_tree_contact',
 				'file'       => 'contact.php',
 				'page_title' => 'Contact',
-				'page_slug'  => 'contact-us',
+				'page_slug'  => 'draft-contact-us',
 			),
 		);
 	}

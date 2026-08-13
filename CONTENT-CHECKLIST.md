@@ -4,6 +4,18 @@ Everything below needs a human decision or a piece of content that wasn't
 in the supplied material (docx / PDFs / Drive / mockup). Work through this
 before publishing any of the generated pages.
 
+## Draft slugs
+
+Every generated page lands at `/draft-...` (e.g. `/draft-phuket-9`, not
+`/phuket-9`) so Generate/Regenerate can never collide with or overwrite a
+real page already at the final address. Once a page is reviewed and ready,
+rename its slug from Pages → Quick Edit to the real URL — regenerating
+afterwards won't touch it, since matching is by the `/draft-...` slug in
+the plugin's registry, not by page title or ID. Internal links between the
+generated pages (e.g. Home's "Explore Phuket 9" button) already point at
+the **final** slugs (`/phuket-9`, not `/draft-phuket-9`) so they start
+working on their own once you rename each page — no need to edit them.
+
 ## Before you touch anything
 
 1. Install **Elementor** and **Elementor Pro** on the site if not already active.
