@@ -49,7 +49,7 @@ class SQCC_Widget_Two_Col_Feature extends SQCC_Widget_Base {
 				'label'   => __( 'Background', 'sqcc-templates' ),
 				'type'    => Controls_Manager::SELECT,
 				'default' => 'navy',
-				'options' => array( 'navy' => 'Navy', 'cream' => 'Cream', 'white' => 'White', 'paper' => 'Paper' ),
+				'options' => array( 'navy' => 'Navy', 'cream' => 'Cream', 'tan' => 'Tan (khaki)', 'white' => 'White', 'paper' => 'Paper' ),
 			)
 		);
 		$this->add_heading_controls( 'head' );

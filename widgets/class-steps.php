@@ -25,7 +25,7 @@ class SQCC_Widget_Steps extends SQCC_Widget_Base {
 				'label'   => __( 'Background', 'sqcc-templates' ),
 				'type'    => Controls_Manager::SELECT,
 				'default' => 'white',
-				'options' => array( 'navy' => 'Navy', 'cream' => 'Cream', 'white' => 'White', 'paper' => 'Paper' ),
+				'options' => array( 'navy' => 'Navy', 'cream' => 'Cream', 'tan' => 'Tan (khaki)', 'white' => 'White', 'paper' => 'Paper' ),
 			)
 		);
 

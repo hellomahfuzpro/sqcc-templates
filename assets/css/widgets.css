@@ -39,22 +39,28 @@
 
 /* ---------- Hero ---------- */
 .sqcc-hero { padding: 110px 0 90px; position: relative; }
-.sqcc-hero-centered { background-size: cover; background-position: center; }
-.sqcc-hero-centered::before {
+.sqcc-hero-centered, .sqcc-hero-left { background-size: cover; background-position: center; }
+.sqcc-hero-centered::before, .sqcc-hero-left::before {
 	content: ""; position: absolute; inset: 0;
 	background: linear-gradient(180deg, rgba(10,21,48,.35) 0%, rgba(10,21,48,.72) 100%);
 	z-index: 0;
 }
-.sqcc-hero-centered .sqcc-wrap { position: relative; z-index: 1; }
+.sqcc-hero-centered .sqcc-wrap, .sqcc-hero-left .sqcc-wrap { position: relative; z-index: 1; }
 .sqcc-hero-grid { display: grid; align-items: center; gap: 56px; }
 .sqcc-hero-split .sqcc-hero-grid { grid-template-columns: 1.1fr 1fr; }
 .sqcc-hero-centered .sqcc-hero-grid { max-width: 780px; text-align: center; margin: 0 auto; }
+/* left-aligned over a full-bleed image, matching phuket9.png's hero exactly
+   (text anchored left, not centered — a distinct look from .sqcc-hero-centered) */
+.sqcc-hero-left .sqcc-hero-grid { max-width: 640px; text-align: left; }
 .sqcc-hero .sqcc-heading { font-size: clamp(38px, 5.4vw, 64px); line-height: 1.06; margin-bottom: 22px; }
 .sqcc-hero .sqcc-eyebrow { font-size: 13px; margin-bottom: 18px; }
 .sqcc-hero .sqcc-lede { font-size: 19px; margin: 0 auto 8px; }
 .sqcc-hero-centered .sqcc-lede { margin-left: auto; margin-right: auto; }
+.sqcc-hero-left .sqcc-lede { margin-left: 0; margin-right: auto; }
 .sqcc-hero-btns { display: flex; gap: 16px; flex-wrap: wrap; margin-top: 32px; }
 .sqcc-hero-centered .sqcc-hero-btns { justify-content: center; }
+.sqcc-hero-left .sqcc-hero-btns { justify-content: flex-start; }
+.sqcc-hero-left .sqcc-hero-search { margin-left: 0; margin-right: auto; }
 .sqcc-hero-micro { font-family: var(--sqcc-font-mono); font-size: 12px; letter-spacing: .04em; opacity: .65; margin-top: 22px; }
 .sqcc-hero-search {
 	display: flex; gap: 4px; background: #fff; border-radius: 999px; padding: 8px;
@@ -238,6 +244,27 @@ a.sqcc-card:hover { transform: translateY(-3px); }
 .sqcc-region-table { width: 100%; border-collapse: collapse; margin-top: 12px; }
 .sqcc-region-table th { text-align: left; font-family: var(--sqcc-font-mono); font-size: 11px; letter-spacing: .08em; text-transform: uppercase; padding: 12px; background: var(--sqcc-navy); color: #fff; }
 .sqcc-region-table td { padding: 14px 12px; border-bottom: 1px solid var(--sqcc-rule); vertical-align: top; font-size: 14px; }
+
+/* ---------- Project Tabs (phuket9.png-style pill nav) ---------- */
+.sqcc-project-tabs-section { padding: 92px 0; }
+.sqcc-tabs-nav {
+	display: flex; flex-wrap: wrap; gap: 6px; background: var(--sqcc-cream);
+	padding: 6px; border-radius: 999px; margin: 24px 0 40px; width: max-content; max-width: 100%;
+}
+.sqcc-tab-btn {
+	font-family: var(--sqcc-font-sans); font-size: 14px; font-weight: 500; letter-spacing: 0;
+	background: none; border: 0; padding: 11px 22px; border-radius: 999px; cursor: pointer;
+	color: var(--sqcc-navy-soft); transition: .15s; white-space: nowrap;
+}
+.sqcc-tab-btn:hover { color: var(--sqcc-navy-ink); }
+.sqcc-tab-btn.is-active { background: var(--sqcc-navy); color: #fff; }
+.sqcc-tabs-panel { display: none; }
+.sqcc-tabs-panel.is-active { display: block; animation: sqcc-fade-in .2s ease; }
+@keyframes sqcc-fade-in { from { opacity: 0; } to { opacity: 1; } }
+@media (max-width: 720px) {
+	.sqcc-tabs-nav { border-radius: 12px; width: 100%; }
+	.sqcc-tab-btn { flex: 1 1 auto; text-align: center; border-radius: 8px; }
+}
 
 /* ---------- Project pricing / building tables ---------- */
 .sqcc-building { margin-top: 36px; }

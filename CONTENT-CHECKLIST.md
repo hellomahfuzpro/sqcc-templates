@@ -16,6 +16,35 @@ generated pages (e.g. Home's "Explore Phuket 9" button) already point at
 the **final** slugs (`/phuket-9`, not `/draft-phuket-9`) so they start
 working on their own once you rename each page — no need to edit them.
 
+## Phuket 9 redesign (v0.1.7)
+
+Per the client's direct feedback ("we liked that design better"), the
+Phuket 9 page's project pricing is now a **tabbed pill-nav interface**
+(`sqcc_project_tabs` widget) matching phuket9.png exactly, instead of the
+5 stacked full-page pricing sections from earlier versions — one project
+visible at a time, switched by clicking Rawayana/Phenomenon/Wekata 3/
+Wekaron/Hightone. Same underlying per-project data either way. The hero
+also switched to a left-aligned-over-photo layout (`sqcc_hero`'s new
+`left` layout option) instead of centered, and "Pick your return"/
+"Exactly what you pay" now use a new tan/khaki background variant
+(`--sqcc-tan`, sampled directly from phuket9.png), matching the
+reference's section-by-section color rhythm more closely than the
+previous cream-everywhere approach.
+
+Also fixed in the same release, both reported directly by the client:
+- **Full-width sections** — the `calc(50% - 50vw)` full-bleed CSS rule
+  now carries `!important` and an explicit `width: 100vw`, closing the
+  gap where it could lose a specificity/cascade fight and silently not
+  apply.
+- **Font weight/size mismatch** — added `!important` to every SQCC
+  heading/body font rule. This is a known, documented Elementor
+  behaviour (not a bug on either side): the active Elementor kit's own
+  typography CSS applies at the same specificity as this plugin's
+  widget CSS, and whichever stylesheet happens to load *last* wins a
+  tie — so without `!important`, load order (which this plugin doesn't
+  control) decided whether the kit's fonts or SQCC's fonts actually
+  rendered.
+
 ## Regenerate every page after updating to v0.1.6+
 
 A bug in `generate_page()` (fixed in v0.1.6) meant every page generated

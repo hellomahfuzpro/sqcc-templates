@@ -49,14 +49,16 @@ No closing CTA — the theme's footer already has one.
 2. SQCC Stat Strip
 3. SQCC Card Grid (columns: 3)
 4. SQCC Two-Column Feature (operating model)
-5. SQCC Two-Column Feature (projects intro + anchors)
-6. SQCC Project Pricing × 5 (**Project** dropdown: Rawayana Beachfront
-   Village, Phenomenon, Wekata 3, Wekaron, Hightone — one widget each,
-   pulls live from the Phuket 9 Projects admin list, no copy to paste)
+5. SQCC Two-Column Feature (projects intro)
+6. SQCC Project Tabs — one widget, add 5 tab rows in its **Tabs** repeater
+   (each row: **Project** dropdown — Rawayana Beachfront Village,
+   Phenomenon, Wekata 3, Wekaron, Hightone, in that order). Renders as the
+   phuket9.png-style pill nav with one project's pricing visible at a
+   time; pulls live from the Phuket 9 Projects admin list, no copy to paste.
 7. SQCC Two-Column Feature ("Turn the key")
-8. SQCC Info Table (columns: 3 — three ways to earn)
+8. SQCC Info Table (columns: 3 — three ways to earn — background: **Tan**)
 9. SQCC Steps (income flow)
-10. SQCC Info Table (columns: 3 — costs and taxes)
+10. SQCC Info Table (columns: 3 — costs and taxes — background: **Tan**)
 11. SQCC Card Grid (owner benefits)
 12. SQCC Steps (buying from the UAE)
 13. SQCC Card Grid (Rawai ecosystem)

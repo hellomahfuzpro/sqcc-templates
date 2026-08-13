@@ -35,7 +35,7 @@ class SQCC_Widget_Icon_Card_Grid extends SQCC_Widget_Base {
 				'label'   => __( 'Background', 'sqcc-templates' ),
 				'type'    => Controls_Manager::SELECT,
 				'default' => 'cream',
-				'options' => array( 'navy' => 'Navy', 'cream' => 'Cream', 'white' => 'White', 'paper' => 'Paper' ),
+				'options' => array( 'navy' => 'Navy', 'cream' => 'Cream', 'tan' => 'Tan (khaki)', 'white' => 'White', 'paper' => 'Paper' ),
 			)
 		);
 

@@ -27,7 +27,7 @@ function sqcc_templates_tree_phuket9() {
 	return array(
 
 		$b::section( $b::widget( 'sqcc_hero', array(
-			'layout'      => 'centered',
+			'layout'      => 'left', // matches phuket9.png's left-aligned-over-photo hero exactly
 			'bg_image'    => $b::image( SQCC_Templates_Images::bundled( 'wekata3-exterior' ) ),
 			'head_eyebrow' => 'Thailand · Exclusive UAE & GCC partner for Phuket 9',
 			'head_title'   => 'Buy the apartment. Inherit the hotel.',
@@ -77,14 +77,23 @@ function sqcc_templates_tree_phuket9() {
 			'head_eyebrow' => '',
 			'head_title'   => 'Five projects. Studios to five-bedroom seaview villas.',
 			'head_lede'    => "All five sit in Phuket's highest-occupancy tourist zones — Rawai, Kata and Karon — because location is what fills a room in September. Prices below are current developer figures, reconciled against each project's own sale-conditions documents and quoted in Thai baht with USD, AED and INR conversions for reference.",
-			'body'         => '<p id="projects">Jump to: <a href="#rawayana-beachfront-village">Rawayana</a> · <a href="#phenomenon">Phenomenon</a> · <a href="#wekata-3">Wekata 3</a> · <a href="#wekaron">Wekaron</a> · <a href="#hightone">Hightone</a></p>',
+			'body'         => '<p id="projects">Pick a project below to see its pricing, payment terms and rental programme.</p>',
 		) ) ),
 
-		$b::section( $b::widget( 'sqcc_pricing_table', array( 'project_id' => $project_id( 'rawayana-beachfront-village' ), 'show_terms' => 'yes' ) ) ),
-		$b::section( $b::widget( 'sqcc_pricing_table', array( 'project_id' => $project_id( 'phenomenon' ), 'show_terms' => 'yes' ) ) ),
-		$b::section( $b::widget( 'sqcc_pricing_table', array( 'project_id' => $project_id( 'wekata-3' ), 'show_terms' => 'yes' ) ) ),
-		$b::section( $b::widget( 'sqcc_pricing_table', array( 'project_id' => $project_id( 'wekaron' ), 'show_terms' => 'yes' ) ) ),
-		$b::section( $b::widget( 'sqcc_pricing_table', array( 'project_id' => $project_id( 'hightone' ), 'show_terms' => 'yes' ) ) ),
+		// phuket9.png-style tabbed interface (pill nav, one project visible at
+		// a time) instead of 5 stacked full-page pricing sections — same
+		// underlying project data/markup either way, via
+		// SQCC_Widget_Pricing_Table::render_project_content().
+		$b::section( $b::widget( 'sqcc_project_tabs', array(
+			'show_terms' => 'yes',
+			'tabs' => array(
+				$b::row( array( 'project_id' => $project_id( 'rawayana-beachfront-village' ) ) ),
+				$b::row( array( 'project_id' => $project_id( 'phenomenon' ) ) ),
+				$b::row( array( 'project_id' => $project_id( 'wekata-3' ) ) ),
+				$b::row( array( 'project_id' => $project_id( 'wekaron' ) ) ),
+				$b::row( array( 'project_id' => $project_id( 'hightone' ) ) ),
+			),
+		) ) ),
 
 		$b::section( $b::widget( 'sqcc_two_col_feature', array(
 			'bg' => 'navy', 'image_side' => 'right', 'image' => $b::image( SQCC_Templates_Images::bundled( 'wekata3-interior-3' ) ),
@@ -94,6 +103,7 @@ function sqcc_templates_tree_phuket9() {
 		) ) ),
 
 		$b::section( $b::widget( 'sqcc_info_table', array(
+			'bg' => 'tan',
 			'head_title' => 'Pick your return, not just your unit',
 			'head_lede'  => 'Phuket 9 structures up to three routes depending on the project — capital growth, a fixed-return programme, or a hotel rental pool. The exact split and programme type varies by project (condominium projects run a rental pool; the two villa projects instead run an after-sales management service) — see each project\'s pricing panel above for its specific terms rather than the indicative figures below.',
 			'columns'    => '3',
@@ -115,6 +125,7 @@ function sqcc_templates_tree_phuket9() {
 		) ) ),
 
 		$b::section( $b::widget( 'sqcc_info_table', array(
+			'bg' => 'tan',
 			'head_title' => 'Exactly what you pay, and when',
 			'head_lede'  => 'Typical ranges across the portfolio — see each project\'s pricing panel above for its exact, reconciled fee schedule (registration fee, meters and common-area fee all vary meaningfully between the condominium projects and the two villa projects).',
 			'columns'    => '3',

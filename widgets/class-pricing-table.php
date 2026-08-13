@@ -10,6 +10,10 @@ use Elementor\Controls_Manager;
  * (unit pricing by building, payment terms, fees, rental programme)
  * straight off the sqcc_phuket9_project CPT, so a future price update is
  * a post edit, not a template edit. See class-cpt-phuket9-project.php.
+ *
+ * `render_project_content()` is a public static helper (not just this
+ * widget's own render()) so class-project-tabs.php can reuse the exact
+ * same project markup inside a tab panel without duplicating it.
  */
 class SQCC_Widget_Pricing_Table extends SQCC_Widget_Base {
 
@@ -25,7 +29,7 @@ class SQCC_Widget_Pricing_Table extends SQCC_Widget_Base {
 			array(
 				'label'   => __( 'Project', 'sqcc-templates' ),
 				'type'    => Controls_Manager::SELECT,
-				'options' => $this->project_options(),
+				'options' => self::project_options(),
 			)
 		);
 		$this->add_control( 'show_terms', array( 'label' => __( 'Show payment terms + fees + rental programme', 'sqcc-templates' ), 'type' => Controls_Manager::SWITCHER, 'default' => 'yes' ) );
@@ -33,7 +37,8 @@ class SQCC_Widget_Pricing_Table extends SQCC_Widget_Base {
 		$this->end_controls_section();
 	}
 
-	private function project_options() {
+	/** Shared by this widget and class-project-tabs.php's own project-picker repeater. */
+	public static function project_options() {
 		$options = array( '' => __( '— Select —', 'sqcc-templates' ) );
 		if ( ! post_type_exists( SQCC_Templates_CPT_Phuket9_Project::POST_TYPE ) ) {
 			return $options;
@@ -59,7 +64,19 @@ class SQCC_Widget_Pricing_Table extends SQCC_Widget_Base {
 			echo '<div class="sqcc sqcc-pricing-table-placeholder">' . esc_html__( 'Select a Phuket 9 project.', 'sqcc-templates' ) . '</div>';
 			return;
 		}
+		$slug = get_post_field( 'post_name', $project_id );
+		echo '<section class="sqcc sqcc-project-profile sqcc-bg-white" id="' . esc_attr( $slug ) . '"><div class="sqcc-wrap">';
+		self::render_project_content( $project_id, 'yes' === $s['show_terms'] );
+		echo '</div></section>';
+	}
 
+	/**
+	 * Outputs one project's heading/body/building-tables/terms — the
+	 * INNER content only, no outer <section>/<div class="sqcc-wrap">
+	 * wrapper, so callers (this widget's own render(), and
+	 * class-project-tabs.php's tab panels) can wrap it however fits.
+	 */
+	public static function render_project_content( $project_id, $show_terms = true ) {
 		$area          = get_post_meta( $project_id, '_sqcc_area', true );
 		$card_label    = get_post_meta( $project_id, '_sqcc_card_label', true );
 		$headline      = get_post_meta( $project_id, '_sqcc_headline', true );
@@ -70,9 +87,7 @@ class SQCC_Widget_Pricing_Table extends SQCC_Widget_Base {
 		$fees          = get_post_meta( $project_id, '_sqcc_fees', true );
 		$rental        = get_post_meta( $project_id, '_sqcc_rental_program', true );
 		$title         = get_the_title( $project_id );
-		$slug          = get_post_field( 'post_name', $project_id );
 
-		echo '<section class="sqcc sqcc-project-profile sqcc-bg-white" id="' . esc_attr( $slug ) . '"><div class="sqcc-wrap">';
 		if ( $card_label ) {
 			echo '<p class="sqcc-eyebrow">' . esc_html( $card_label ) . '</p>';
 		}
@@ -107,7 +122,7 @@ class SQCC_Widget_Pricing_Table extends SQCC_Widget_Base {
 			}
 		}
 
-		if ( 'yes' === $s['show_terms'] ) {
+		if ( $show_terms ) {
 			echo '<div class="sqcc-terms-grid">';
 
 			if ( is_array( $payment_terms ) && $payment_terms ) {
@@ -151,7 +166,5 @@ class SQCC_Widget_Pricing_Table extends SQCC_Widget_Base {
 
 			echo '</div>';
 		}
-
-		echo '</div></section>';
 	}
 }

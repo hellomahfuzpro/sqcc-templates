@@ -33,6 +33,7 @@
 	--sqcc-teal: #17605E;
 	--sqcc-cream: #F4F0E8;
 	--sqcc-cream-2: #ECE5DB;
+	--sqcc-tan: #E8E4DC; /* sampled from phuket9.png's "Pick your return" / "Exactly what you pay" sections — a step muter/warmer than --sqcc-cream, not the same tone */
 	--sqcc-paper: #F7F8FA;
 	--sqcc-card: #FFFFFF;
 	--sqcc-rule: #DCE2EB;
@@ -53,7 +54,10 @@
 	--sqcc-font-mono: "DM Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
 }
 
-.sqcc { box-sizing: border-box; font-family: var(--sqcc-font-sans); line-height: 1.6; }
+.sqcc, .sqcc p, .sqcc span, .sqcc div, .sqcc li, .sqcc a, .sqcc button {
+	font-family: var(--sqcc-font-sans) !important;
+}
+.sqcc { box-sizing: border-box; line-height: 1.6; }
 .sqcc *, .sqcc *::before, .sqcc *::after { box-sizing: inherit; }
 .sqcc img { max-width: 100%; display: block; }
 .sqcc a { color: inherit; }
@@ -73,9 +77,12 @@
  * silently fails on a given theme/host, so the fix doesn't depend on
  * diagnosing that root cause correctly.
  */
-.sqcc-bg-navy, .sqcc-bg-cream, .sqcc-bg-paper, .sqcc-bg-white, .sqcc-bg-gold {
-	margin-left: calc(50% - 50vw);
-	margin-right: calc(50% - 50vw);
+.sqcc-bg-navy, .sqcc-bg-cream, .sqcc-bg-paper, .sqcc-bg-white, .sqcc-bg-gold, .sqcc-bg-tan {
+	width: 100vw !important;
+	max-width: 100vw !important;
+	margin-left: calc(50% - 50vw) !important;
+	margin-right: calc(50% - 50vw) !important;
+	box-sizing: border-box;
 }
 
 .sqcc-bg-navy { background: var(--sqcc-navy); color: #fff; }
@@ -83,9 +90,10 @@
 .sqcc-bg-paper { background: var(--sqcc-paper); color: var(--sqcc-navy-ink); }
 .sqcc-bg-white { background: var(--sqcc-card); color: var(--sqcc-navy-ink); }
 .sqcc-bg-gold { background: var(--sqcc-gold); color: var(--sqcc-navy-ink); }
+.sqcc-bg-tan { background: var(--sqcc-tan); color: var(--sqcc-navy-ink); }
 
 .sqcc-eyebrow {
-	font-family: var(--sqcc-font-mono);
+	font-family: var(--sqcc-font-mono) !important;
 	font-size: 12px;
 	letter-spacing: .16em;
 	text-transform: uppercase;
@@ -96,17 +104,27 @@
 .sqcc-bg-navy .sqcc-eyebrow, .sqcc-bg-gold .sqcc-eyebrow { color: var(--sqcc-navy-ink); opacity: .7; }
 .sqcc-bg-navy .sqcc-eyebrow { color: var(--sqcc-gold-lt); opacity: 1; }
 
+/*
+ * !important throughout this block on purpose (skill gotcha: "Elementor
+ * global kit typography wins specificity ties"). Elementor's active-kit
+ * CSS applies as `.elementor-kit-{id} h1` etc — specificity (0,1,1) — and
+ * whichever stylesheet loads LAST wins a tie against a same-specificity
+ * rule like `.sqcc h1`. Load order isn't something this plugin controls
+ * (it depends on the kit CSS's own enqueue timing on this site), so the
+ * only reliable way to guarantee OUR heading font/size actually renders
+ * is to out-rank the kit unconditionally rather than out-race it.
+ */
 .sqcc h1, .sqcc h2, .sqcc h3, .sqcc .sqcc-heading {
-	font-family: var(--sqcc-font-serif);
-	font-weight: 500;
+	font-family: var(--sqcc-font-serif) !important;
+	font-weight: 500 !important;
 	letter-spacing: -.02em;
 	line-height: 1.15;
 	margin: 0 0 18px;
 	color: var(--sqcc-navy-ink);
 }
 .sqcc-bg-navy h1, .sqcc-bg-navy h2, .sqcc-bg-navy h3, .sqcc-bg-navy .sqcc-heading { color: #fff; }
-.sqcc h1, .sqcc .elementor-widget-sqcc_hero .sqcc-heading { font-size: clamp(36px, 4.6vw, 58px); }
-.sqcc h2, .sqcc h3.sqcc-heading { font-size: clamp(28px, 3.2vw, 42px); }
+.sqcc h1, .sqcc .elementor-widget-sqcc_hero .sqcc-heading { font-size: clamp(36px, 4.6vw, 58px) !important; }
+.sqcc h2, .sqcc h3.sqcc-heading { font-size: clamp(28px, 3.2vw, 42px) !important; }
 .sqcc .sqcc-accent { color: var(--sqcc-gold-dk); font-style: italic; }
 .sqcc-bg-navy .sqcc-accent, .sqcc-bg-gold .sqcc-accent { color: var(--sqcc-gold-lt); }
 .sqcc-bg-gold .sqcc-accent { color: var(--sqcc-navy); }

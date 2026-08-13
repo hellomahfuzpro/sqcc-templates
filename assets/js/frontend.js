@@ -48,6 +48,23 @@
 		if ( closeBtn ) {
 			closeBtn.closest( '.sqcc-reader' ).classList.remove( 'is-open' );
 		}
+
+		/* ---- Project Tabs (Phuket 9 pricing) ---- */
+		var tabBtn = e.target.closest( '.sqcc-tab-btn' );
+		if ( tabBtn ) {
+			var section = tabBtn.closest( '.sqcc-project-tabs-section' );
+			if ( section ) {
+				var index = tabBtn.getAttribute( 'data-sqcc-tab' );
+				section.querySelectorAll( '.sqcc-tab-btn' ).forEach( function ( btn ) {
+					var isActive = btn === tabBtn;
+					btn.classList.toggle( 'is-active', isActive );
+					btn.setAttribute( 'aria-selected', isActive ? 'true' : 'false' );
+				} );
+				section.querySelectorAll( '.sqcc-tabs-panel' ).forEach( function ( panel ) {
+					panel.classList.toggle( 'is-active', panel.getAttribute( 'data-sqcc-panel' ) === index );
+				} );
+			}
+		}
 	} );
 
 	/* Mobile nav toggle, if a theme header hands off to us via this class. */

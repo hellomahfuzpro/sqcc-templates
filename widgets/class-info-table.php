@@ -20,6 +20,15 @@ class SQCC_Widget_Info_Table extends SQCC_Widget_Base {
 		$this->start_controls_section( 'content', array( 'label' => __( 'Content', 'sqcc-templates' ) ) );
 		$this->add_heading_controls( 'head' );
 		$this->add_control(
+			'bg',
+			array(
+				'label'   => __( 'Background', 'sqcc-templates' ),
+				'type'    => Controls_Manager::SELECT,
+				'default' => 'white',
+				'options' => array( 'navy' => 'Navy', 'cream' => 'Cream', 'tan' => 'Tan (khaki)', 'white' => 'White', 'paper' => 'Paper' ),
+			)
+		);
+		$this->add_control(
 			'columns',
 			array(
 				'label'   => __( 'Columns', 'sqcc-templates' ),
@@ -49,7 +58,7 @@ class SQCC_Widget_Info_Table extends SQCC_Widget_Base {
 
 	protected function render() {
 		$s = $this->get_settings_for_display();
-		printf( '<section class="sqcc sqcc-info-table-section sqcc-bg-white"><div class="sqcc-wrap">' );
+		printf( '<section class="sqcc sqcc-info-table-section sqcc-bg-%s"><div class="sqcc-wrap">', esc_attr( $s['bg'] ) );
 		$this->render_heading( $s, 'head' );
 		echo '<div class="sqcc-info-table sqcc-cols-' . esc_attr( $s['columns'] ) . '">';
 		foreach ( $s['rows'] as $row ) {

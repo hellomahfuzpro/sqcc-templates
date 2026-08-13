@@ -30,6 +30,7 @@ class SQCC_Widget_Hero extends SQCC_Widget_Base {
 				'default' => 'centered',
 				'options' => array(
 					'centered' => __( 'Centered, full-bleed background image', 'sqcc-templates' ),
+					'left'     => __( 'Left-aligned text, full-bleed background image (phuket9.png style)', 'sqcc-templates' ),
 					'split'    => __( 'Split, image right', 'sqcc-templates' ),
 				),
 			)
@@ -63,7 +64,8 @@ class SQCC_Widget_Hero extends SQCC_Widget_Base {
 		$s = $this->get_settings_for_display();
 		$layout_class = 'sqcc-hero-' . esc_attr( $s['layout'] );
 		$bg_url = ! empty( $s['bg_image']['url'] ) ? $s['bg_image']['url'] : '';
-		$style  = ( 'centered' === $s['layout'] && $bg_url ) ? ' style="background-image:linear-gradient(180deg, rgba(13,27,62,.55), rgba(13,27,62,.78)), url(' . esc_url( $bg_url ) . ')"' : '';
+		$has_bg = in_array( $s['layout'], array( 'centered', 'left' ), true );
+		$style  = ( $has_bg && $bg_url ) ? ' style="background-image:linear-gradient(180deg, rgba(13,27,62,.55), rgba(13,27,62,.78)), url(' . esc_url( $bg_url ) . ')"' : '';
 		?>
 		<section class="sqcc sqcc-hero <?php echo $layout_class; ?> sqcc-bg-navy"<?php echo $style; // phpcs:ignore -- trusted, escaped above ?>>
 			<div class="sqcc-wrap sqcc-hero-grid">
