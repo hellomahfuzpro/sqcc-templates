@@ -38,6 +38,16 @@ class SQCC_Widget_Info_Table extends SQCC_Widget_Base {
 			)
 		);
 
+		$this->add_control(
+			'contained',
+			array(
+				'label'        => __( 'Fit inside container (turn ON when this widget is placed inside a Tab, Accordion or column — turns OFF the full-bleed background)', 'sqcc-templates' ),
+				'type'         => Controls_Manager::SWITCHER,
+				'default'      => '',
+				'return_value' => 'yes',
+			)
+		);
+
 		$repeater = new Repeater();
 		$repeater->add_control( 'col1', array( 'label' => __( 'Column 1', 'sqcc-templates' ), 'type' => Controls_Manager::TEXT ) );
 		$repeater->add_control( 'col2', array( 'label' => __( 'Column 2', 'sqcc-templates' ), 'type' => Controls_Manager::TEXTAREA ) );
@@ -57,8 +67,12 @@ class SQCC_Widget_Info_Table extends SQCC_Widget_Base {
 	}
 
 	protected function render() {
-		$s = $this->get_settings_for_display();
-		printf( '<section class="sqcc sqcc-info-table-section sqcc-bg-%s"><div class="sqcc-wrap">', esc_attr( $s['bg'] ) );
+		$s     = $this->get_settings_for_display();
+		$class = 'sqcc sqcc-info-table-section sqcc-bg-' . $s['bg'];
+		if ( ! empty( $s['contained'] ) && 'yes' === $s['contained'] ) {
+			$class .= ' sqcc-contained';
+		}
+		printf( '<section class="%s"><div class="sqcc-wrap">', esc_attr( $class ) );
 		$this->render_heading( $s, 'head' );
 		echo '<div class="sqcc-info-table sqcc-cols-' . esc_attr( $s['columns'] ) . '">';
 		foreach ( $s['rows'] as $row ) {

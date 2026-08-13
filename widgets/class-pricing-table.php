@@ -33,6 +33,15 @@ class SQCC_Widget_Pricing_Table extends SQCC_Widget_Base {
 			)
 		);
 		$this->add_control( 'show_terms', array( 'label' => __( 'Show payment terms + fees + rental programme', 'sqcc-templates' ), 'type' => Controls_Manager::SWITCHER, 'default' => 'yes' ) );
+		$this->add_control(
+			'contained',
+			array(
+				'label'        => __( 'Fit inside container (turn ON when this widget is placed inside a Tab, Accordion or column — turns OFF the full-bleed background)', 'sqcc-templates' ),
+				'type'         => Controls_Manager::SWITCHER,
+				'default'      => '',
+				'return_value' => 'yes',
+			)
+		);
 
 		$this->end_controls_section();
 	}
@@ -64,8 +73,12 @@ class SQCC_Widget_Pricing_Table extends SQCC_Widget_Base {
 			echo '<div class="sqcc sqcc-pricing-table-placeholder">' . esc_html__( 'Select a Phuket 9 project.', 'sqcc-templates' ) . '</div>';
 			return;
 		}
-		$slug = get_post_field( 'post_name', $project_id );
-		echo '<section class="sqcc sqcc-project-profile sqcc-bg-white" id="' . esc_attr( $slug ) . '"><div class="sqcc-wrap">';
+		$slug  = get_post_field( 'post_name', $project_id );
+		$class = 'sqcc sqcc-project-profile sqcc-bg-white';
+		if ( ! empty( $s['contained'] ) && 'yes' === $s['contained'] ) {
+			$class .= ' sqcc-contained';
+		}
+		echo '<section class="' . esc_attr( $class ) . '" id="' . esc_attr( $slug ) . '"><div class="sqcc-wrap">';
 		self::render_project_content( $project_id, 'yes' === $s['show_terms'] );
 		echo '</div></section>';
 	}
@@ -86,6 +99,7 @@ class SQCC_Widget_Pricing_Table extends SQCC_Widget_Base {
 		$payment_terms = get_post_meta( $project_id, '_sqcc_payment_terms', true );
 		$fees          = get_post_meta( $project_id, '_sqcc_fees', true );
 		$rental        = get_post_meta( $project_id, '_sqcc_rental_program', true );
+		$gallery_ids   = get_post_meta( $project_id, '_sqcc_gallery_ids', true );
 		$title         = get_the_title( $project_id );
 
 		if ( $card_label ) {
@@ -100,6 +114,17 @@ class SQCC_Widget_Pricing_Table extends SQCC_Widget_Base {
 		}
 		if ( $features ) {
 			echo '<p class="sqcc-project-features">' . esc_html( $features ) . '</p>';
+		}
+
+		if ( is_array( $gallery_ids ) && $gallery_ids ) {
+			echo '<div class="sqcc-project-gallery">';
+			foreach ( $gallery_ids as $attachment_id ) {
+				$img = wp_get_attachment_image( $attachment_id, 'large', false, array( 'loading' => 'lazy' ) );
+				if ( $img ) {
+					echo '<figure class="sqcc-project-gallery-item">' . $img . '</figure>';
+				}
+			}
+			echo '</div>';
 		}
 
 		if ( is_array( $buildings ) ) {

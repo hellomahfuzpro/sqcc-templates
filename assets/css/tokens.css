@@ -85,6 +85,25 @@
 	box-sizing: border-box;
 }
 
+/*
+ * Opt-out of the full-bleed rule above. Add class "sqcc-contained" (the
+ * Pricing Table / Info Table widgets' own "Fit inside container" switch)
+ * when a section sits inside something already width-constrained — a Tabs
+ * or Accordion content panel, a column — where breaking out to 100vw
+ * measures from the *browser* edge, not the tab panel's edge, and shoves
+ * the section out of alignment with everything around it. Selector is
+ * more specific than the bare .sqcc-bg-* rule above so it wins the
+ * !important vs !important tie on specificity rather than load order.
+ */
+.sqcc-contained.sqcc-bg-navy, .sqcc-contained.sqcc-bg-cream, .sqcc-contained.sqcc-bg-paper,
+.sqcc-contained.sqcc-bg-white, .sqcc-contained.sqcc-bg-gold, .sqcc-contained.sqcc-bg-tan {
+	width: 100% !important;
+	max-width: 100% !important;
+	margin-left: 0 !important;
+	margin-right: 0 !important;
+}
+.sqcc-contained .sqcc-wrap { max-width: 100%; padding: 0; }
+
 .sqcc-bg-navy { background: var(--sqcc-navy); color: #fff; }
 .sqcc-bg-cream { background: var(--sqcc-cream); color: var(--sqcc-navy-ink); }
 .sqcc-bg-paper { background: var(--sqcc-paper); color: var(--sqcc-navy-ink); }
