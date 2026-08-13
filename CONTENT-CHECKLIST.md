@@ -16,6 +16,19 @@ generated pages (e.g. Home's "Explore Phuket 9" button) already point at
 the **final** slugs (`/phuket-9`, not `/draft-phuket-9`) so they start
 working on their own once you rename each page — no need to edit them.
 
+## Regenerate every page after updating to v0.1.6+
+
+A bug in `generate_page()` (fixed in v0.1.6) meant every page generated
+before that version was copied from the template library with a missing
+`wp_slash()` call. WordPress's `update_post_meta()` always un-slashes its
+input before storing (the "expected_slashed" convention) — skipping the
+slash step meant that internal un-slash stripped real `\"` sequences out
+of any HTML embedded in the JSON (e.g. a widget's body containing
+`href="#anchor"` or `class="num"`), corrupting the copy stored on the
+page. This is the same data Elementor's own renderer reads, so it's not
+just a "Download JSON" problem — **regenerate every page you'd already
+created**, even ones that looked fine, before trusting them.
+
 ## Before you touch anything
 
 1. Install **Elementor** and **Elementor Pro** on the site if not already active.

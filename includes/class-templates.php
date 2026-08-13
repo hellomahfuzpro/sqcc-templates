@@ -220,7 +220,19 @@ class SQCC_Templates_Templates {
 			return new WP_Error( 'sqcc_page_failed', __( 'Could not create the page.', 'sqcc-templates' ) );
 		}
 
-		update_post_meta( $page_id, '_elementor_data', $data );
+		// $data came back from get_post_meta() already clean (WordPress's
+		// update_post_meta() always wp_unslash()es its input before storing
+		// — the "expected_slashed" convention — so register_one()'s own
+		// wp_slash() call already cancelled out by the time it landed in
+		// the DB). Passing that clean value straight into update_post_meta()
+		// again here would run it through ANOTHER unwanted wp_unslash(),
+		// which strips real `\"` sequences out of any HTML embedded in the
+		// JSON (e.g. widget bodies with href="#anchor" or class="num")
+		// and corrupts the copy — this was the actual cause of "Invalid
+		// Content In File" / a null-decoding export, and could just as
+		// easily have corrupted what Elementor itself reads. Must re-slash
+		// before every update_post_meta() call, the same as register_one().
+		update_post_meta( $page_id, '_elementor_data', wp_slash( $data ) );
 		update_post_meta( $page_id, '_elementor_edit_mode', 'builder' );
 		update_post_meta( $page_id, '_elementor_template_type', 'wp-page' );
 		update_post_meta( $page_id, '_elementor_version', '3.26.0' );

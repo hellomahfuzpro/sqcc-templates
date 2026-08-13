@@ -39,18 +39,19 @@ class SQCC_Templates_Admin {
 		}
 		check_admin_referer( 'sqcc_export_json' );
 		$page_id = isset( $_GET['page_id'] ) ? absint( $_GET['page_id'] ) : 0;
-		// class-templates.php stores this with wp_slash() (Elementor's own
-		// document loader expects and un-slashes it on read, the same way
-		// it would for a slashed $_POST save from the editor). Reading it
-		// back through anything OTHER than that loader — like this export —
-		// has to reverse it manually with wp_unslash(), or every escaped
-		// quote in the JSON stays as a literal backslash and json_decode()
-		// silently returns null, which is exactly what produced "Invalid
-		// Content In File": $data['content'] was null, not an array.
-		$data = $page_id ? wp_unslash( get_post_meta( $page_id, '_elementor_data', true ) ) : '';
+		// get_post_meta() returns this already clean — update_post_meta()
+		// always wp_unslash()es its input before storing (WordPress's
+		// "expected_slashed" convention), which is exactly why
+		// class-templates.php wp_slash()es before every call that writes
+		// this key. No further unslashing belongs here; doing so strips
+		// real `\"` sequences out of embedded HTML and corrupts the JSON
+		// (that was a mistake in a previous version of this method — see
+		// the fix in class-templates.php::generate_page() for the actual
+		// bug this was masking).
+		$data    = $page_id ? get_post_meta( $page_id, '_elementor_data', true ) : '';
 		$content = $data ? json_decode( $data, true ) : null;
 		if ( ! $page_id || ! is_array( $content ) ) {
-			wp_die( esc_html__( 'No valid _elementor_data found for that page — generate it first.', 'sqcc-templates' ) );
+			wp_die( esc_html__( 'No valid _elementor_data found for that page — generate it first (or Regenerate, if it was generated before v0.1.6 — see CONTENT-CHECKLIST.md).', 'sqcc-templates' ) );
 		}
 		$page_settings = get_post_meta( $page_id, '_elementor_page_settings', true );
 		$export        = array(
