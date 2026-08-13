@@ -39,13 +39,22 @@ class SQCC_Templates_Admin {
 		}
 		check_admin_referer( 'sqcc_export_json' );
 		$page_id = isset( $_GET['page_id'] ) ? absint( $_GET['page_id'] ) : 0;
-		$data    = $page_id ? get_post_meta( $page_id, '_elementor_data', true ) : '';
-		if ( ! $page_id || ! $data ) {
-			wp_die( esc_html__( 'No _elementor_data found for that page — generate it first.', 'sqcc-templates' ) );
+		// class-templates.php stores this with wp_slash() (Elementor's own
+		// document loader expects and un-slashes it on read, the same way
+		// it would for a slashed $_POST save from the editor). Reading it
+		// back through anything OTHER than that loader — like this export —
+		// has to reverse it manually with wp_unslash(), or every escaped
+		// quote in the JSON stays as a literal backslash and json_decode()
+		// silently returns null, which is exactly what produced "Invalid
+		// Content In File": $data['content'] was null, not an array.
+		$data = $page_id ? wp_unslash( get_post_meta( $page_id, '_elementor_data', true ) ) : '';
+		$content = $data ? json_decode( $data, true ) : null;
+		if ( ! $page_id || ! is_array( $content ) ) {
+			wp_die( esc_html__( 'No valid _elementor_data found for that page — generate it first.', 'sqcc-templates' ) );
 		}
 		$page_settings = get_post_meta( $page_id, '_elementor_page_settings', true );
 		$export        = array(
-			'content'       => json_decode( $data, true ),
+			'content'       => $content,
 			'page_settings' => is_array( $page_settings ) ? $page_settings : array(),
 			'version'       => '0.4',
 			'title'         => get_the_title( $page_id ),
