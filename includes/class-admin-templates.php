@@ -21,14 +21,17 @@ class SQCC_Templates_Admin {
 	}
 
 	/**
-	 * Streams the real `_elementor_data` for a generated page as a
-	 * downloadable .json file — the actual data Elementor renders,
-	 * built from this site's own post/attachment IDs (a hand-typed
+	 * Streams a generated page as a downloadable .json file, in
+	 * Elementor's actual **template-export** format — not a raw
+	 * `_elementor_data` postmeta dump, which is just the bare elements
+	 * array and gets rejected by Templates → Import Template with
+	 * "Invalid File" (that importer expects the wrapper object below;
+	 * see Elementor\TemplateLibrary\Source_Local::export_template()).
+	 * Built from this site's own real post/attachment IDs (a hand-typed
 	 * version would have wrong IDs and silently break pricing tables/
 	 * images). Useful while the site's editor-loading bug (see
-	 * CONTENT-CHECKLIST.md) makes the visual editor unusable — this
-	 * bypasses it entirely, since it's a plain PHP read of postmeta,
-	 * not a call into the broken Editor V2 JS.
+	 * CONTENT-CHECKLIST.md) makes the visual editor unusable — this is a
+	 * plain PHP read of postmeta, no call into the broken Editor V2 JS.
 	 */
 	public static function handle_export_json() {
 		if ( ! current_user_can( self::CAP ) ) {
@@ -40,8 +43,15 @@ class SQCC_Templates_Admin {
 		if ( ! $page_id || ! $data ) {
 			wp_die( esc_html__( 'No _elementor_data found for that page — generate it first.', 'sqcc-templates' ) );
 		}
-		// Pretty-print for readability; re-encoding is safe since it's already valid JSON (the empty-data guard in generate_page() ensures that).
-		$pretty = wp_json_encode( json_decode( $data, true ), JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES );
+		$page_settings = get_post_meta( $page_id, '_elementor_page_settings', true );
+		$export        = array(
+			'content'       => json_decode( $data, true ),
+			'page_settings' => is_array( $page_settings ) ? $page_settings : array(),
+			'version'       => '0.4',
+			'title'         => get_the_title( $page_id ),
+			'type'          => 'page',
+		);
+		$pretty = wp_json_encode( $export, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES );
 		nocache_headers();
 		header( 'Content-Type: application/json; charset=utf-8' );
 		header( 'Content-Disposition: attachment; filename="' . sanitize_file_name( get_post_field( 'post_name', $page_id ) ) . '.json"' );
